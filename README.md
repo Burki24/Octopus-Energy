@@ -32,8 +32,6 @@ Mit den Formularvorgaben von 12:00 bis 13:15 Uhr ergibt sich weiterhin ein Lauf 
 
 ## Spenden
 
-In den Konfigurationsformularen aller drei Module findest du das PayPal-Logo unter **Spenden / Schenkung**.
-
 Mit einer freiwilligen Spende kannst du die Weiterentwicklung von Octopus-Energy unterstützen.
 
 [![PayPal.Me](https://img.shields.io/badge/PayPal-Me-lightblue.svg)](https://www.paypal.me/BurkhardKneiseler)
