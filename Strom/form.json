@@ -21,6 +21,7 @@
             "name": "PricePlanner",
             "caption": "Price planner · Simulation",
             "expanded": true,
+            "onClick": "IPS_RequestAction($id, 'TogglePlanner', true);",
             "items": [
                 {
                     "type": "Label",
@@ -86,7 +87,7 @@
                 },
                 {
                     "type": "Label",
-                    "caption": "Last calculation · The green marker shows the cheapest window."
+                    "caption": "Time and price refresh every minute. Green shows the last calculated window."
                 },
                 {
                     "type": "Label",

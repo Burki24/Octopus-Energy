@@ -33,6 +33,7 @@ class OctopusDemoElectricity extends IPSModuleStrict
         $this->RegisterPropertyString('Location', '');
         $this->RegisterMessage(0, IPS_KERNELSTARTED);
         $this->RegisterTimer('PriceChange', 0, 'OEPOWER_Update($_IPS["TARGET"]);');
+        $this->RegisterTimer('PlannerMinute', 0, 'IPS_RequestAction($_IPS["TARGET"], "RefreshPlanner", true);');
 
         $rate = $this->DecimalPresentation('ct/kWh', 2);
         $available = $this->BooleanPresentation($this->Translate('Yes'), $this->Translate('No'));
@@ -50,6 +51,7 @@ class OctopusDemoElectricity extends IPSModuleStrict
     {
         parent::ApplyChanges();
         $this->Update();
+        $this->wakePlanner();
     }
 
     public function MessageSink(int $TimeStamp, int $SenderID, int $Message, array $Data): void
@@ -64,6 +66,7 @@ class OctopusDemoElectricity extends IPSModuleStrict
         $event = $this->DecodeDataFlowMessage($JSONString, Simulation::RESET);
         if (($event['event'] ?? '') === 'restart') {
             $this->SetTimerInterval('PriceChange', 1);
+            $this->wakePlanner();
         }
         return '';
     }
@@ -134,6 +137,7 @@ class OctopusDemoElectricity extends IPSModuleStrict
                 continue;
             }
             $defaults = array_column($panel['items'], 'value', 'name');
+            $this->SetBuffer('PlannerOpen', ($panel['expanded'] ?? false) ? '1' : '0');
             [$text, $svg] = $this->chartPreview(
                 ($defaults['PlanDay'] === 1 ? '+1 ' : '') . $defaults['PlanStart'],
                 $defaults['PlanEnd'],
@@ -165,26 +169,110 @@ class OctopusDemoElectricity extends IPSModuleStrict
     public function ShowPlan(string $Start, string $End, int $Minutes, float $PowerKW, string $Limit): string
     {
         [$text, $svg] = $this->chartPreview($Start, $End, $Minutes, $PowerKW, $Limit);
-        $this->UpdateFormField('PlanResult', 'caption', $text);
-        if ($svg !== '') {
-            $this->UpdateFormField('PriceChart', 'image', SVGPreviewHelper::dataUri($svg));
-        }
-        $this->UpdateFormField('PriceChart', 'visible', $svg !== '');
+        $this->updateChartFields($text, $svg);
         return $text;
+    }
+
+    public function RequestAction(string $Ident, mixed $Value): void
+    {
+        if ($Ident === 'TogglePlanner') {
+            $this->SetBuffer('PlannerOpen', $this->GetBuffer('PlannerOpen') === '1' ? '0' : '1');
+        } elseif ($Ident !== 'RefreshPlanner') {
+            throw new InvalidArgumentException('Unknown action');
+        }
+        $state = $this->GetBuffer('PlannerPreview');
+        if ($this->GetBuffer('PlannerOpen') !== '1' || $state === '') {
+            $this->SetTimerInterval('PlannerMinute', 0);
+            return;
+        }
+        $preview = json_decode($state, true, 8, JSON_THROW_ON_ERROR);
+        $data = $this->source();
+        $this->schedulePlannerMinute($data);
+
+        // Keep the absolute run, including its remaining portion after midnight.
+        // Only a different tariff, demo mode or connection needs a new result.
+        if ($preview['scope'] !== $this->previewScope($data)) {
+            [$text, $svg] = $this->prepareChart($data, $preview['inputs']);
+            $this->updateChartFields($text, $svg);
+            return;
+        }
+        $svg = $this->renderChart($data, $preview['plan'], $preview['text']);
+        $this->updateChartFields($preview['text'], $svg, true);
+    }
+
+    private function wakePlanner(): void
+    {
+        if ($this->GetBuffer('PlannerOpen') === '1') {
+            $this->SetTimerInterval('PlannerMinute', 1);
+        }
+    }
+
+    private function schedulePlannerMinute(array $data): void
+    {
+        if ($this->GetBuffer('PlannerOpen') !== '1') {
+            return;
+        }
+        $interval = isset($data['now']) ? (60 - $data['now'] % 60) * 1000 : 60000;
+        if (in_array($data['issue'] ?? '', ['expired', 'unknown', 'gateway'], true)) {
+            $interval = 0;
+        }
+        $this->SetTimerInterval('PlannerMinute', $interval);
+    }
+
+    private function updateChartFields(string $text, string $svg, bool $imageOnly = false): void
+    {
+        if (!$imageOnly) {
+            $this->UpdateFormField('PlanResult', 'caption', $text);
+        }
+        $visible = $svg !== '';
+        if ($visible && !$this->UpdateFormField('PriceChart', 'image', SVGPreviewHelper::dataUri($svg))) {
+            $visible = false;
+            $this->SetTimerInterval('PlannerMinute', 0);
+        }
+        if (!$imageOnly || !$visible) {
+            $this->UpdateFormField('PriceChart', 'visible', $visible);
+        }
+    }
+
+    private function previewScope(array $data): array
+    {
+        return [
+            $this->GetParentID(),
+            $this->ReadPropertyString('Account'),
+            $this->ReadPropertyString('Location'),
+            $data['replay'] ?? null,
+            $data['contract'] ?? null,
+            $data['issue'] ?? null,
+            !empty($data['rows'])
+        ];
     }
 
     private function chartPreview(string $start, string $end, int $minutes, float $power, string $limit): array
     {
         $data = $this->source();
-        [$text, $plan] = $this->calculatePreview($data, $start, $end, $minutes, $power, $limit);
-        $svg = PriceChart::render($data, $plan, $text, [
+        $this->schedulePlannerMinute($data);
+        return $this->prepareChart($data, [$start, $end, $minutes, is_finite($power) ? $power : 0, $limit]);
+    }
+
+    private function prepareChart(array $data, array $inputs): array
+    {
+        [$text, $plan] = $this->calculatePreview($data, ...$inputs);
+        if ($this->GetBuffer('PlannerOpen') !== '') {
+            $scope = $this->previewScope($data);
+            $this->SetBuffer('PlannerPreview', json_encode(compact('scope', 'inputs', 'text', 'plan'), JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE));
+        }
+        return [$text, $this->renderChart($data, $plan, $text)];
+    }
+
+    private function renderChart(array $data, ?array $plan, string $text): string
+    {
+        return PriceChart::render($data, $plan, $text, [
             'today'    => $this->Translate('Today'),
             'tomorrow' => $this->Translate('Tomorrow'),
             'now'      => $this->Translate('Now'),
             'missing'  => $this->Translate('No price'),
             'decimal'  => $this->Translate('.')
         ]);
-        return [$text, $svg];
     }
 
     /** @return array{string, ?array} Localized result and the exact run to highlight, if any. */

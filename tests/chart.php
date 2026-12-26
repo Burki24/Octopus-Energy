@@ -4,24 +4,32 @@ declare(strict_types=1);
 
 use Burki24\Octopus\PriceChart;
 
-// The SDK stubs discard UpdateFormField calls. Record the actual changes made by ShowPlan.
+// The SDK stubs discard UpdateFormField calls. Record updates with the instance's actual timers and buffers.
 final class ChartFormProbe extends OctopusDemoElectricity
 {
     public array $fields = [];
     public array $translations = [];
+    public array $updates = [];
+    public bool $acceptUpdates = true;
+
+    public function __construct(int $InstanceID)
+    {
+        parent::__construct($InstanceID);
+        $module = new ReflectionProperty(IPSModuleStrict::class, 'module');
+        $module->setValue($this, $module->getValue(IPS\InstanceManager::getInstanceInterface($InstanceID)));
+    }
 
     public function Translate(string $Text): string
     {
         return $this->translations[$Text] ?? $Text;
     }
 
-    protected function ReadPropertyString(string $Name): string
-    {
-        return IPS_GetProperty($this->InstanceID, $Name);
-    }
-
     protected function UpdateFormField(string $Field, string $Parameter, mixed $Value): bool
     {
+        $this->updates[] = $Field . '.' . $Parameter;
+        if (!$this->acceptUpdates) {
+            return false;
+        }
         $this->fields[$Field][$Parameter] = $Value;
         return true;
     }

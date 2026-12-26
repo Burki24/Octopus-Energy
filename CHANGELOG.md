@@ -10,4 +10,4 @@
 - Der Preisplaner im Stromformular zeigt das günstigste Zeitfenster, Verbrauch, Durchschnittspreis und Kosten ohne eigenes Skript. Er unterscheidet fehlende Preisdaten von einer zu niedrigen Preisgrenze. Die Vorschau ist auch über `OEPOWER_PreviewPlan` verfügbar.
 - Der Preisplaner unterstützt den Start heute oder morgen sowie Zeitfenster über Mitternacht. Der Ergebnisdialog zeigt beide Daten mit Uhrzeit und Zeitzone.
 - Zwei Tageskurven im Preisplaner zeigen die simulierten Preise und markieren die günstigste Laufzeit mit Farbe, Dreieck und Uhrzeiten. Die Schaltfläche aktualisiert die Grafik über `OEPOWER_ShowPlan`.
-- Eine rote Linie zeigt die Gateway-Uhrzeit bei der Berechnung. Ein Punkt auf der Kurve und der Wert in ct/kWh zeigen den zu diesem Zeitpunkt gültigen Strompreis.
+- Im aufgeklappten Preisplaner aktualisieren sich die rote Zeitlinie, der Preispunkt und der Wert in ct/kWh automatisch zu jeder vollen Minute. Das berechnete Zeitfenster und die Eingaben bleiben erhalten.

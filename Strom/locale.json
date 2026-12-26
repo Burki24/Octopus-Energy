@@ -34,7 +34,7 @@
             "Constant power": "Konstante Leistung",
             "Price limit (ct/kWh, optional)": "Höchstpreis (ct/kWh, optional)",
             "Find cheapest window": "Günstigstes Zeitfenster finden",
-            "Last calculation · The green marker shows the cheapest window.": "Letzte Berechnung · Die grüne Markierung zeigt das günstigste Zeitfenster.",
+            "Time and price refresh every minute. Green shows the last calculated window.": "Uhrzeit und Preis aktualisieren sich jede Minute. Grün zeigt das zuletzt berechnete Zeitfenster.",
             "No price data available.": "Keine Preisdaten verfügbar.",
             "Enter both times in HH:MM format.": "Beide Uhrzeiten im Format HH:MM eingeben.",
             "Choose a different start and end time.": "Für Start und Ende unterschiedliche Uhrzeiten wählen.",

@@ -53,7 +53,9 @@ Die **rote Linie** zeigt die aktuelle Uhrzeit auf der heutigen Kurve. Ein roter 
 
 Die **grüne Fläche** markiert die genaue Laufzeit. Ein Dreieck und die Uhrzeiten über der Kurve helfen auch bei kurzen Läufen. Über Mitternacht erscheint die Markierung in beiden Tagen, im Beispiel von 23:45 bis 24:00 Uhr und von 00:00 bis 00:15 Uhr. Ohne passendes Fenster verschwindet die Markierung. Im Mittagsbeispiel zeigt die Grafik nur den Zeitraum 12:00 bis 13:15 Uhr.
 
-Beim Öffnen gelten die Formularvorgaben. Die Grafik zeigt den Stand der letzten Berechnung. Klicke erneut auf **Günstigstes Zeitfenster finden**, um Uhrzeit, Preis und Planung zu aktualisieren. Die letzte Berechnung ist in allen geöffneten Formularen derselben Instanz sichtbar.
+Beim Öffnen gelten die Formularvorgaben. Solange der Preisplaner aufgeklappt ist, aktualisieren sich **Uhrzeit und Preis zu jeder vollen Minute** der Gateway-Uhr. Das zuletzt berechnete Zeitfenster behält sein Datum. Bei einem Nachtlauf von 23:45 bis 00:15 Uhr zeigt die heutige Kurve nach Mitternacht noch den Abschnitt von 00:00 bis 00:15 Uhr. Geänderte Eingaben übernimmst du mit **Günstigstes Zeitfenster finden**.
+
+Beim Einklappen pausiert die Aktualisierung. Beim Aufklappen holt die Grafik den aktuellen Stand sofort nach. Alle geöffneten Formulare derselben Strominstanz teilen sich die letzte Berechnung und den Aktualisierungstimer. Wenn du das ganze Fenster direkt schließt, kann der Timer weiterlaufen. Klappe den Preisplaner vorher ein, um ihn sicher zu pausieren.
 
 Für einen ganzen Tag wähle 00:00 bis 24:00 Uhr. Gleiche Start- und Endzeiten sind ungültig. Die Vorschau reicht bis morgen um 24:00 Uhr. Bei der Zeitumstellung dürfen die eingegebenen Uhrzeiten weder ausfallen noch doppelt vorkommen. Für eine bestimmte der beiden Herbststunden nutze `OEPOWER_Plan` mit Unix-Zeitpunkten.
 

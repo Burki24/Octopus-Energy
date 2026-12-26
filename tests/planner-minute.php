@@ -1,0 +1,90 @@
+<?php
+
+declare(strict_types=1);
+
+use IPS\InstanceManager;
+
+$clock = strtotime('2026-01-15T12:13:37+01:00');
+$gateway = createModule('Gateway');
+$cfg = createModule('Konfigurator');
+IPS_ConnectInstance($cfg, $gateway);
+$id = attach($gateway, discover($cfg)[0]);
+$module = InstanceManager::getInstanceInterface($id);
+$timer = new ReflectionMethod(IPSModuleStrict::class, 'GetTimerInterval');
+$remaining = static fn (): int => $timer->invoke($module, 'PlannerMinute');
+check($remaining() === 0, 'No planner timer before the form opens');
+$panel = array_column(json_decode(file_get_contents(__DIR__ . '/../Strom/form.json'), true)['actions'], null, 'name')['PricePlanner'];
+check($panel['expanded'] && $panel['onClick'] === "IPS_RequestAction(\$id, 'TogglePlanner', true);", 'Panel toggle wired to timer');
+OEPOWER_PreviewPlan($id, '12:00', '13:15', 30, 2, '');
+check($remaining() === 0, 'Text API does not activate the chart');
+$probe = new ChartFormProbe($id);
+$probe->fields = chartItems($id);
+check($remaining() === 23000, 'First refresh aligns to gateway minute');
+$initial = $probe->fields['PlanResult']['caption'];
+$clock += 23;
+$probe->RequestAction('RefreshPlanner', true);
+check($remaining() === 60000 && $probe->updates === ['PriceChart.image'], 'Only the chart changes at the minute boundary');
+checkCurrentMarker(chartXml($probe->fields), 'Now 12:14 CET · 30.00 ct/kWh', 323.133, 28);
+check($probe->fields['PlanResult']['caption'] === $initial, 'Opening preview survives a tick');
+
+$night = $probe->ShowPlan('23:00', '01:00', 30, 2, '6');
+$probe->updates = [];
+$clock += 60;
+$probe->RequestAction('RefreshPlanner', true);
+$chart = chartXml($probe->fields);
+checkCurrentMarker($chart, 'Now 12:15 CET · 12.00 ct/kWh', 323.5, 78.4);
+check($probe->updates === ['PriceChart.image'] && (string) $chart->title === $night, 'Keep custom window and untouched form inputs');
+check(isset($chart->g[0]->rect, $chart->g[1]->rect), 'Overnight highlights retained');
+check($timer->invoke($module, 'PriceChange') === 0, 'Price change timer runs independently');
+$clock += 68;
+IPS_RequestAction($id, 'RefreshPlanner', true);
+check($remaining() === 52000, 'Late callback realigns to the next minute');
+
+IPS_RequestAction($id, 'TogglePlanner', true);
+check($remaining() === 0, 'Collapsing the panel pauses updates');
+$probe->updates = [];
+$clock += 120;
+$probe->RequestAction('RefreshPlanner', true);
+check($probe->updates === [] && $remaining() === 0, 'Ignore a queued tick after collapse');
+$probe->RequestAction('TogglePlanner', true);
+check($remaining() === 52000 && $probe->updates === ['PriceChart.image'], 'Expanding refreshes immediately');
+check((string) chartXml($probe->fields)->title === $night, 'Expanding retains previous plan');
+
+$clock = strtotime('2026-01-16T00:00:00+01:00');
+$probe->RequestAction('RefreshPlanner', true);
+$chart = chartXml($probe->fields);
+checkCurrentMarker($chart, 'Now 00:00 CET · 4.00 ct/kWh', 54, 97.07);
+check((string) $chart->title === $night && str_contains($chart->g[0]->asXML(), '00:00–00:15') && !isset($chart->g[1]->rect), 'No shift of the existing run to the next night');
+$failed = $probe->ShowPlan('23:00', '01:00', 30, 2, '5');
+$clock += 60;
+$probe->RequestAction('RefreshPlanner', true);
+$chart = chartXml($probe->fields);
+check((string) $chart->title === $failed && !str_contains($chart->asXML(), 'class="window"'), 'No stale highlight after rejected plan');
+
+$clock += 17;
+IPS_SetProperty($gateway, 'ReplayExample', true);
+IPS_ApplyChanges($gateway);
+check($remaining() === 1, 'Mode change wakes the planner');
+$probe->RequestAction('RefreshPlanner', true);
+check($remaining() === 60000, 'Follow the replay clock instead of the host minute');
+checkCurrentMarker(chartXml($probe->fields), 'Now 12:00 CET · 30.00 ct/kWh', 54, 0);
+$clock += 60;
+$probe->RequestAction('RefreshPlanner', true);
+checkCurrentMarker(chartXml($probe->fields), 'Now 12:01 CET · 30.00 ct/kWh', 61.04, 0);
+$clock += 74 * 60;
+$probe->RequestAction('RefreshPlanner', true);
+check(!$probe->fields['PriceChart']['visible'] && $remaining() === 0, 'Expired demo stops timer and hides old prices');
+IPS_RequestAction($gateway, 'RestartDemo', true);
+check($remaining() === 1, 'Restart reactivates an open planner');
+$probe->RequestAction('RefreshPlanner', true);
+checkCurrentMarker(chartXml($probe->fields), 'Now 12:00 CET · 30.00 ct/kWh', 54, 0);
+$probe->acceptUpdates = false;
+$probe->RequestAction('RefreshPlanner', true);
+check($remaining() === 0, 'Rejected form update stops timer');
+$probe->acceptUpdates = true;
+$probe->fields = chartItems($id);
+check($remaining() === 60000, 'Reopening reactivates the timer');
+IPS_DisconnectInstance($id);
+$probe->RequestAction('RefreshPlanner', true);
+check(!$probe->fields['PriceChart']['visible'] && $remaining() === 0, 'No stale price after disconnect');
+echo "Planner minute refresh, timer alignment, pause, rollover and replay passed\n";

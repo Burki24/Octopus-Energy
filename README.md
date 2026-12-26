@@ -20,7 +20,7 @@ Die Bibliothek ist noch unveröffentlicht. Für eine getrennte Testumgebung wird
 
 Das günstigste Fenster liegt zwischen **23:45 Uhr heute und 00:15 Uhr morgen**. Die blauen Kurven zeigen die simulierten Preise beider Tage. Die grüne Markierung beginnt rechts in der heutigen Kurve und setzt sich links in der morgigen fort. Die beiden Viertelstunden kosten 6 und 4 ct/kWh. Bei 1 kWh Verbrauch ergibt das **0,05 €**. Um Mitternacht wird der bisherige Folgetag zu heute und ein neuer Tag kommt hinzu.
 
-Die senkrechte rote Linie zeigt die Uhrzeit des Gateways beim Öffnen oder Neuberechnen. Der rote Punkt markiert den aktuellen Preis auf der heutigen Kurve. Über der Kurve stehen Uhrzeit und Preis in ct/kWh.
+Die senkrechte rote Linie zeigt die Uhrzeit des Gateways. Der rote Punkt markiert den aktuellen Preis auf der heutigen Kurve. Bei aufgeklapptem Preisplaner aktualisieren sich Uhrzeit und Preis automatisch jede Minute. Das grün markierte Zeitfenster bleibt dabei erhalten.
 
 Mit den Formularvorgaben von 12:00 bis 13:15 Uhr ergibt sich weiterhin ein Lauf von 12:15 bis 12:45 Uhr für 0,10 €. Für die ursprüngliche Demo mit Vertragswechsel und ablaufenden Preisen aktiviere im Gateway das **Mittagsbeispiel**.
 
