@@ -82,7 +82,23 @@
                     "name": "CalculatePlan",
                     "caption": "Find cheapest window",
                     "link": false,
-                    "onClick": "echo OEPOWER_PreviewPlan($id, ($PlanDay == 1 ? '+1 ' : '') . $PlanStart, $PlanEnd, $PlanMinutes, $PlanPower, $PlanLimit);"
+                    "onClick": "echo OEPOWER_ShowPlan($id, ($PlanDay == 1 ? '+1 ' : '') . $PlanStart, $PlanEnd, $PlanMinutes, $PlanPower, $PlanLimit);"
+                },
+                {
+                    "type": "Label",
+                    "caption": "Last calculation · The green marker shows the cheapest window."
+                },
+                {
+                    "type": "Label",
+                    "name": "PlanResult",
+                    "caption": "No price data available."
+                },
+                {
+                    "type": "Image",
+                    "name": "PriceChart",
+                    "image": "",
+                    "center": true,
+                    "width": "100%"
                 }
             ]
         },

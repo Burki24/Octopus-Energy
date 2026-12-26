@@ -45,6 +45,16 @@ Wähle **Günstigstes Zeitfenster finden**. Für `DEMO-A` / `M1` ergeben die Vor
 
 **Über Mitternacht testen** kannst du mit **Heute**, 23:00 bis 01:00 Uhr, 30 Minuten und 2 kW. Das Ergebnis ist 23:45 bis 00:15 Uhr für 0,05 € bei durchschnittlich 5 ct/kWh. Ein Höchstpreis von 6 ct/kWh erlaubt den Lauf, 5 ct/kWh schließen ihn aus.
 
+### Grafik lesen
+
+Unter der Schaltfläche zeigt der Preisplaner die letzte Berechnung. Die beiden blauen Stufenkurven zeigen die simulierten Preise für heute und morgen auf derselben Skala in ct/kWh. Eine Unterbrechung der Linie bedeutet, dass Preise fehlen. Eine Linie bei 0 bedeutet einen Preis von 0 ct/kWh.
+
+Die **rote Linie** zeigt die aktuelle Uhrzeit auf der heutigen Kurve. Ein roter Punkt markiert den zugehörigen Preis. Über der Kurve stehen Uhrzeit, Zeitzone und Preis in ct/kWh. Fehlt für diesen Zeitpunkt ein Preis, bleibt die Linie sichtbar und statt des Punktes erscheint der Hinweis „Kein Preis“. Im Mittagsbeispiel gilt die Beispieluhr.
+
+Die **grüne Fläche** markiert die genaue Laufzeit. Ein Dreieck und die Uhrzeiten über der Kurve helfen auch bei kurzen Läufen. Über Mitternacht erscheint die Markierung in beiden Tagen, im Beispiel von 23:45 bis 24:00 Uhr und von 00:00 bis 00:15 Uhr. Ohne passendes Fenster verschwindet die Markierung. Im Mittagsbeispiel zeigt die Grafik nur den Zeitraum 12:00 bis 13:15 Uhr.
+
+Beim Öffnen gelten die Formularvorgaben. Die Grafik zeigt den Stand der letzten Berechnung. Klicke erneut auf **Günstigstes Zeitfenster finden**, um Uhrzeit, Preis und Planung zu aktualisieren. Die letzte Berechnung ist in allen geöffneten Formularen derselben Instanz sichtbar.
+
 Für einen ganzen Tag wähle 00:00 bis 24:00 Uhr. Gleiche Start- und Endzeiten sind ungültig. Die Vorschau reicht bis morgen um 24:00 Uhr. Bei der Zeitumstellung dürfen die eingegebenen Uhrzeiten weder ausfallen noch doppelt vorkommen. Für eine bestimmte der beiden Herbststunden nutze `OEPOWER_Plan` mit Unix-Zeitpunkten.
 
 Wenn kein Fenster passt, zeigt der Dialog an, ob durchgängige Preisdaten fehlen oder der Höchstpreis zu niedrig ist. Im optionalen Mittagsbeispiel ist **Heute** der 15. Januar 2026. Nur dort enden die Preise um 13:15 Uhr und lassen sich im Gateway neu starten. Die Eingaben gelten nur im geöffneten Formular. Ein Ergebnis löst keine Schaltung aus.
@@ -57,6 +67,8 @@ Wenn kein Fenster passt, zeigt der Dialog an, ob durchgängige Preisdaten fehlen
 echo OEPOWER_PreviewPlan($stromID, '23:00', '01:00', 30, 2.0, '');
 echo OEPOWER_PreviewPlan($stromID, '+1 12:00', '13:15', 30, 2.0, '');
 ```
+
+`OEPOWER_ShowPlan` hat dieselben Parameter und denselben Rückgabetyp. Die Schaltfläche verwendet diesen Aufruf, um zusätzlich den Ergebnistext und die Grafik der geöffneten Formulare zu aktualisieren. Für reine Textabfragen bleibt `OEPOWER_PreviewPlan` ohne Einfluss auf die Anzeige.
 
 ### Strukturierte Ergebnisse per PHP
 

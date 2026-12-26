@@ -16,6 +16,9 @@
         "PersistentJsonCacheHelper": {
             "target": "libs/helper/PersistentJsonCacheHelper.php"
         },
+        "SVGPreviewHelper": {
+            "target": "libs/helper/SVGPreviewHelper.php"
+        },
         "VariablePresentationHelper": {
             "target": "libs/helper/VariablePresentationHelper.php"
         }

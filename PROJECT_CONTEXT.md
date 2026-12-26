@@ -16,7 +16,13 @@ Ziel ist eine lokale Bibliothek für Stromkunden in Deutschland, Symcon 9.0 und 
 
 ### Preisplanung im Stromformular
 
-Die Formularaktion [Preisplaner](Strom/form.json) verwendet `OEPOWER_PreviewPlan` für die lokalisierte Anzeige. Die Eingaben liegen ausschließlich im Bereich `actions`. Die Vorschau bestimmt den Berliner Starttag aus der Uhrzeit der Gateway-Antwort und der Tagesauswahl. Sie nutzt wie `OEPOWER_Plan` die gespeicherte Marktlokation und `Planner::best`. Bei einem erfolglosen Versuch mit Preisgrenze prüft sie denselben Datenstand zusätzlich ohne Grenze, um fehlende Daten von einem zu niedrigen Limit zu unterscheiden. Der JSON-Vertrag von `OEPOWER_Plan` bleibt erhalten.
+Die Formularaktion [Preisplaner](Strom/form.json) verwendet `OEPOWER_ShowPlan` für Ergebnistext und Grafik. `OEPOWER_PreviewPlan` bleibt eine reine Textabfrage. Die Eingaben liegen ausschließlich im Bereich `actions`. Die Vorschau bestimmt den Berliner Starttag aus der Uhrzeit der Gateway-Antwort und der Tagesauswahl. Sie nutzt wie `OEPOWER_Plan` die gespeicherte Marktlokation und `Planner::best`. Bei einem erfolglosen Versuch mit Preisgrenze prüft sie denselben Datenstand zusätzlich ohne Grenze, um fehlende Daten von einem zu niedrigen Limit zu unterscheiden. Der JSON-Vertrag von `OEPOWER_Plan` bleibt erhalten.
+
+[PriceChart](Strom/PriceChart.php) zeichnet je Berliner Tag eine SVG-Stufenkurve mit gemeinsamer Preisskala. Zeitpositionen folgen den tatsächlich verstrichenen Sekunden. Das Gateway kennzeichnet die kurze Demo mit `replay`. Text und Markierung stammen aus derselben Berechnung. Beim Öffnen lädt `ConfigurationFormHelper` die Vorgaben, anschließend aktualisiert `UpdateFormField` die Anzeige bei jeder Berechnung in allen offenen Formularen dieser Instanz. Der Timer ändert keine Formulare. Es gibt keinen zusätzlichen Speicher und keine externen Bildquellen.
+
+Die rote Zeitlinie basiert auf `now` derselben Gateway-Antwort. Den aktuellen Preis bestimmt `Prices::at` wie in der Strominstanz. Fehlt der Preis, bleibt die Linie ohne Punkt sichtbar. Die Grafik zeigt die Berliner Zeitzone an, damit die beiden Herbststunden unterscheidbar bleiben.
+
+[Grafiktests](tests/chart.php) prüfen die eingebetteten SVGs und protokollieren Formularänderungen mit den Stubs. Sie decken unter anderem Tageswechsel, Zeitumstellungen, Lücken, Nullpreise, negative Preise, abgelehnte Pläne und die kurze Demo ab. Die Prüfung in der laufenden Symcon-Konsole steht aus.
 
 [Modultests](tests/modules.php) prüfen Formularvorgaben, Button-Aufruf, Kosten, kleine Werte, ungültige Eingaben, Preisgrenzen, Vertragswechsel, Lücken und abgelaufene Daten mit den SymconStubs. Die [Tagespreistests](tests/daily.php) prüfen zusätzlich beide Kalendertage, den Lauf über Mitternacht, den Tageswechsel, die Modusumschaltung und beide Zeitumstellungen. Die tatsächliche Darstellung des Ergebnisdialogs in der Symcon-Konsole ist offen.
 
@@ -28,7 +34,7 @@ Die [Symcon-Referenz für Strompreise](https://github.com/symcon/Strompreis/blob
 
 ## Abhängigkeiten und lokale Prüfung
 
-Der Erstbestand in `libs/helper` wurde ohne Fernzugriff mit `combined_consumer_bundle_files` und `readme` aus dem lokalen `main` von Symcon_ModuleHelper 3.30.14 erzeugt. [Manifest](libs/helper/manifest.json) und [Subscription](.helper-sync.json) beschreiben die fünf unveränderten Helper. Ihre Prüfsummen werden getestet. Die automatische Verteilung muss nach Anlage des Remote-Repositories zentral freigeschaltet werden. Es gibt keinen laufenden Sync für dieses lokale Repository. Der zentrale SymconOAuthHelper bindet einen Vermittlungsdienst ein und ist für eine mögliche direkte Geräteautorisierung nicht eingebunden.
+Der Erstbestand in `libs/helper` und die freigegebene Ergänzung um `SVGPreviewHelper` 1.0.0 wurden ohne Fernzugriff mit `combined_consumer_bundle_files` und `readme` aus dem lokalen `main` von Symcon_ModuleHelper 3.30.14 erzeugt. [Manifest](libs/helper/manifest.json) und [Subscription](.helper-sync.json) beschreiben die sechs unveränderten Helper. Ihre Prüfsummen werden getestet. Die automatische Verteilung ist noch nicht zentral freigeschaltet. Der zentrale SymconOAuthHelper bindet einen Vermittlungsdienst ein und ist für eine mögliche direkte Geräteautorisierung nicht eingebunden.
 
 `php tests/prices.php` benötigt nur PHP 8.5. Für `php -d allow_url_fopen=0 tests/run.php` werden zusätzlich die offiziellen SymconStubs benötigt. Die Suche nutzt `SYMCON_STUBS`, dann `tests/stubs`, dann den lokalen Nachbarn `../Symcon_ModuleCI/tests/stubs`. Der Test ersetzt die Uhr ausschließlich im PHP-Namensraum der Bibliothek. Der Stub-Kernel bleibt im Prozess. Kein Konto, Internet oder laufender Server ist erforderlich.
 

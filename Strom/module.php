@@ -5,18 +5,24 @@ declare(strict_types=1);
 use Burki24\Octopus\Clock;
 use Burki24\Octopus\Connection;
 use Burki24\Octopus\Planner;
+use Burki24\Octopus\PriceChart;
 use Burki24\Octopus\Prices;
 use Burki24\Octopus\Simulation;
+use Burki24\SymconModuleHelper\ConfigurationFormHelper;
+use Burki24\SymconModuleHelper\SVGPreviewHelper;
 use Burki24\SymconModuleHelper\VariablePresentationHelper;
 
 require_once __DIR__ . '/../libs/Clock.php';
 require_once __DIR__ . '/../libs/Connection.php';
 require_once __DIR__ . '/../libs/Planner.php';
+require_once __DIR__ . '/PriceChart.php';
+require_once __DIR__ . '/../libs/helper/ConfigurationFormHelper.php';
 require_once __DIR__ . '/../libs/helper/VariablePresentationHelper.php';
 
 class OctopusDemoElectricity extends IPSModuleStrict
 {
     use Clock;
+    use ConfigurationFormHelper;
     use Connection;
     use VariablePresentationHelper;
 
@@ -120,33 +126,94 @@ class OctopusDemoElectricity extends IPSModuleStrict
         }
     }
 
-    /** Read-only form preview. Prefix the start with "+1 " to select tomorrow. */
+    public function GetConfigurationForm(): string
+    {
+        $form = $this->LoadConfigurationForm();
+        foreach ($form['actions'] as $index => $panel) {
+            if (($panel['name'] ?? '') !== 'PricePlanner') {
+                continue;
+            }
+            $defaults = array_column($panel['items'], 'value', 'name');
+            [$text, $svg] = $this->chartPreview(
+                ($defaults['PlanDay'] === 1 ? '+1 ' : '') . $defaults['PlanStart'],
+                $defaults['PlanEnd'],
+                $defaults['PlanMinutes'],
+                $defaults['PlanPower'],
+                $defaults['PlanLimit']
+            );
+            foreach ($panel['items'] as $key => $item) {
+                if (($item['name'] ?? '') === 'PlanResult') {
+                    $form['actions'][$index]['items'][$key]['caption'] = $text;
+                }
+            }
+            $form['actions'][$index]['items'] = $this->SetFormFieldVisibility($form['actions'][$index]['items'], ['PriceChart'], $svg !== '');
+            if ($svg !== '') {
+                $form = SVGPreviewHelper::withImage($form, 'PriceChart', $svg);
+            }
+            break;
+        }
+        return $this->EncodeConfigurationForm($form);
+    }
+
+    /** Read-only text preview. Prefix the start with "+1 " to select tomorrow. */
     public function PreviewPlan(string $Start, string $End, int $Minutes, float $PowerKW, string $Limit): string
     {
+        return $this->calculatePreview($this->source(), $Start, $End, $Minutes, $PowerKW, $Limit)[0];
+    }
+
+    /** Refresh the open form without reloading or saving the user's inputs. */
+    public function ShowPlan(string $Start, string $End, int $Minutes, float $PowerKW, string $Limit): string
+    {
+        [$text, $svg] = $this->chartPreview($Start, $End, $Minutes, $PowerKW, $Limit);
+        $this->UpdateFormField('PlanResult', 'caption', $text);
+        if ($svg !== '') {
+            $this->UpdateFormField('PriceChart', 'image', SVGPreviewHelper::dataUri($svg));
+        }
+        $this->UpdateFormField('PriceChart', 'visible', $svg !== '');
+        return $text;
+    }
+
+    private function chartPreview(string $start, string $end, int $minutes, float $power, string $limit): array
+    {
         $data = $this->source();
+        [$text, $plan] = $this->calculatePreview($data, $start, $end, $minutes, $power, $limit);
+        $svg = PriceChart::render($data, $plan, $text, [
+            'today'    => $this->Translate('Today'),
+            'tomorrow' => $this->Translate('Tomorrow'),
+            'now'      => $this->Translate('Now'),
+            'missing'  => $this->Translate('No price'),
+            'decimal'  => $this->Translate('.')
+        ]);
+        return [$text, $svg];
+    }
+
+    /** @return array{string, ?array} Localized result and the exact run to highlight, if any. */
+    private function calculatePreview(array $data, string $Start, string $End, int $Minutes, float $PowerKW, string $Limit): array
+    {
         if (isset($data['issue'])) {
-            return match ($data['issue']) {
+            $message = match ($data['issue']) {
                 'gateway', 'unknown' => $this->Translate('Check the demo gateway and location IDs'),
                 'ambiguous'          => $this->Translate('Multiple active contracts'),
                 'expired'            => $this->Translate('No active contract. Restart the simulation in the gateway.'),
                 default              => $this->Translate('Check simulation data in the gateway')
             };
+            return [$message, null];
         }
         $day = (new DateTimeImmutable('@' . $data['now']))->setTimezone(new DateTimeZone('Europe/Berlin'))->setTime(0, 0);
         $window = $this->planningWindow($day, trim($Start), trim($End));
         if (is_string($window)) {
-            return $window;
+            return [$window, null];
         }
         [$from, $to] = $window;
         if ($Minutes < 1 || $Minutes > intdiv($to - $from, 60)) {
-            return $this->Translate('Choose a positive duration that fits in the selected window.');
+            return [$this->Translate('Choose a positive duration that fits in the selected window.'), null];
         }
         if (!is_finite($PowerKW) || $PowerKW <= 0) {
-            return $this->Translate('Enter a positive power in kW.');
+            return [$this->Translate('Enter a positive power in kW.'), null];
         }
         $limit = str_replace(',', '.', trim($Limit));
         if ($limit !== '' && (!preg_match('/^[+-]?[0-9]+(?:\.[0-9]+)?$/D', $limit) || !is_finite((float) $limit))) {
-            return $this->Translate('Enter a number for the price limit or leave it blank.');
+            return [$this->Translate('Enter a number for the price limit or leave it blank.'), null];
         }
         $cap = $limit === '' ? null : (float) $limit;
         $prices = new Prices($data['rows']);
@@ -154,15 +221,15 @@ class OctopusDemoElectricity extends IPSModuleStrict
         $plan = Planner::best($prices, $from, $to, $seconds, $PowerKW, $cap);
         if ($plan === null) {
             if ($cap !== null && Planner::best($prices, $from, $to, $seconds, $PowerKW) !== null) {
-                return $this->Translate('No complete window meets the price limit.');
+                return [$this->Translate('No complete window meets the price limit.'), null];
             }
-            return $this->Translate('No complete window has price data for the entire duration.');
+            return [$this->Translate('No complete window has price data for the entire duration.'), null];
         }
         $energy = $PowerKW * ($Minutes / 60);
         if (!is_finite($energy) || !is_finite($plan['costEUR'])) {
-            return $this->Translate('Enter a smaller power in kW.');
+            return [$this->Translate('Enter a smaller power in kW.'), null];
         }
-        return $this->formatPreview($day, $plan, $energy);
+        return [$this->formatPreview($day, $plan, $energy), $plan];
     }
 
     private function planningWindow(DateTimeImmutable $day, string $start, string $end): array|string

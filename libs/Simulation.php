@@ -102,7 +102,7 @@ final class Simulation
                 $result = ['issue' => 'invalid'];
             }
             if (!$list && ($request['operation'] ?? '') === 'prices') {
-                return $result + ['now' => $now, 'updated' => $updated];
+                return $result + ['now' => $now, 'updated' => $updated, 'replay' => !isset($cache['day'])];
             }
             unset($site['agreements'], $result['rows']);
             $sites[] = $site + $result;

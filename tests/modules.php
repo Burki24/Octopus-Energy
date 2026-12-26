@@ -74,7 +74,7 @@ namespace {
     check(isset($planner['items']), 'Planner is available in the electricity form');
     $defaults = array_column($planner['items'], 'value', 'name');
     $button = array_column($planner['items'], null, 'name')['CalculatePlan'];
-    check($defaults['PlanDay'] === 0 && $button['onClick'] === 'echo OEPOWER_PreviewPlan($id, ($PlanDay == 1 ? \'+1 \' : \'\') . $PlanStart, $PlanEnd, $PlanMinutes, $PlanPower, $PlanLimit);' && !$button['link'], 'Read-only preview dialog');
+    check($defaults['PlanDay'] === 0 && $button['onClick'] === 'echo OEPOWER_ShowPlan($id, ($PlanDay == 1 ? \'+1 \' : \'\') . $PlanStart, $PlanEnd, $PlanMinutes, $PlanPower, $PlanLimit);' && !$button['link'], 'Read-only preview dialog');
     $preview = OEPOWER_PreviewPlan($power, $defaults['PlanStart'], $defaults['PlanEnd'], $defaults['PlanMinutes'], $defaults['PlanPower'], $defaults['PlanLimit']);
     check(str_contains($preview, '12:15') && str_contains($preview, '12:45') && str_contains($preview, '1.00 kWh') && str_contains($preview, '10.00 ct/kWh') && str_contains($preview, '0.10 €'), 'Default plan and energy');
     check(OEPOWER_PreviewPlan($power, '12:00', '13:15', 30, 2, '12,00') === $preview, 'Inclusive ceiling with decimal comma');
