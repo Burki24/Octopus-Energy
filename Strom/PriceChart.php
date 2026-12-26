@@ -35,7 +35,8 @@ final class PriceChart
             $panels = [[Simulation::START, Simulation::START + 75 * 60, $labels['today']]];
         }
 
-        $current = (new Prices($rows))->at($data['now'])['current'];
+        $state = (new Prices($rows))->at($data['now']);
+        $current = $state['current'];
         $priceText = $current === null ? $labels['missing'] : number_format($current, 2, $labels['decimal'], '') . ' ct/kWh';
         $reading = SVGPreviewHelper::escape($labels['now'] . ' ' . $date->format('H:i T') . ' · ' . $priceText);
         $prices = array_column($rows, 'price');
@@ -91,17 +92,54 @@ final class PriceChart
                     . '<text x="470" y="' . $heading . '" text-anchor="end" font-weight="bold" fill="#006444">' . $span . '</text>';
             }
             if ($nowInPanel) {
-                $position = $x($data['now']);
-                $anchor = max(198, min(410, $position));
-                $svg .= '<text class="current-price" x="' . $anchor . '" y="-25" text-anchor="middle" font-size="20" font-weight="bold" fill="#ab1730">' . $reading . '</text>'
-                    . '<line class="now" x1="' . $position . '" x2="' . $position . '" y1="0" y2="' . self::HEIGHT . '" stroke="#ca1635" stroke-width="2.5"/>';
-                if ($current !== null) {
-                    $svg .= '<circle cx="' . $position . '" cy="' . $y($current) . '" r="5" fill="#ca1635" stroke="#fff" stroke-width="2"/>';
-                }
+                $until = min($to, $state['change'] ?? $to, $data['change'] ?? $to);
+                $svg .= self::clock($date, $until, $x, $current === null ? null : $y($current), $labels['now'], $priceText);
             }
             $svg .= '</g>';
         }
         return $svg . '</svg>';
+    }
+
+    /** Script-free, finite minute steps. The next price or midnight gets a new image. */
+    private static function clock(DateTimeImmutable $date, int $until, callable $x, ?float $level, string $label, string $price): string
+    {
+        $now = $date->getTimestamp();
+        $position = $x($now);
+        $delay = 60 - $now % 60;
+        $offsets = [];
+        $hours = $minutes = [];
+        // Reuse the minute labels for long fixed tariffs. Unix steps preserve both October hours.
+        for ($time = $now + $delay; $time < $until; $time += 60) {
+            $local = $date->setTimestamp($time);
+            $begin = ($time - $now) . 's';
+            $offsets[] = round($x($time) - $position, 3);
+            $hours[$local->format('H:')][] = $begin;
+            $minutes[$local->format('i T')][] = $begin;
+        }
+
+        $svg = '<g font-size="20" font-weight="bold" fill="#ab1730">';
+        $initial = $offsets === [] ? '' : '<set attributeName="visibility" to="hidden" begin="' . $delay . 's"/>';
+        $svg .= '<text class="current-price" y="-25">'
+            . '<tspan x="250" text-anchor="end">' . SVGPreviewHelper::escape($label . ' ' . $date->format('H:')) . '</tspan>'
+            . '<tspan x="250">' . SVGPreviewHelper::escape($date->format('i T') . ' · ' . $price) . '</tspan>' . $initial . '</text>';
+        foreach ([$hours, $minutes] as $part => $entries) {
+            foreach ($entries as $value => $starts) {
+                $text = $part === 0 ? $label . ' ' . $value : $value . ' · ' . $price;
+                $svg .= '<text x="250" y="-25" text-anchor="' . ($part === 0 ? 'end' : 'start') . '" visibility="hidden">'
+                    . SVGPreviewHelper::escape($text)
+                    . '<set attributeName="visibility" to="visible" begin="' . implode(';', $starts) . '" dur="60s"/></text>';
+            }
+        }
+        $svg .= '</g><g class="cursor">';
+        if ($offsets !== []) {
+            $svg .= '<animateTransform attributeName="transform" type="translate" calcMode="discrete" begin="' . $delay
+                . 's" dur="' . (count($offsets) * 60) . 's" values="' . implode(';', $offsets) . '" fill="freeze"/>';
+        }
+        $svg .= '<line class="now" x1="' . $position . '" x2="' . $position . '" y1="0" y2="' . self::HEIGHT . '" stroke="#ca1635" stroke-width="2.5"/>';
+        if ($level !== null) {
+            $svg .= '<circle cx="' . $position . '" cy="' . $level . '" r="5" fill="#ca1635" stroke="#fff" stroke-width="2"/>';
+        }
+        return $svg . '</g>';
     }
 
     /** Close each contiguous run at zero. Never draw across a missing price. */

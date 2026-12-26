@@ -58,15 +58,17 @@ function chartItems(int $id): array
 function checkCurrentMarker(SimpleXMLElement $chart, string $reading, float $x, ?float $y): void
 {
     $today = $chart->g[0];
-    check(count($chart->xpath('//*[@class="now"]')) === 1 && isset($today->line), 'Time marker only on the current day');
-    $line = $today->line;
+    check(count($chart->xpath('//*[@class="now"]')) === 1 && isset($today->g[1]->line), 'Time marker only on the current day');
+    $cursor = $today->g[1];
+    $line = $cursor->line;
     check((float) $line['x1'] === $x && (float) $line['x2'] === $x && (int) $line['y1'] === 0 && (int) $line['y2'] === 112, 'Vertical line at ' . $reading);
     check((string) $line['stroke'] === '#ca1635', 'Red time marker');
-    check((string) $chart->desc === $reading && (string) $chart->xpath('//*[@class="current-price"]')[0] === $reading, 'Current price label ' . $reading);
+    $initial = $chart->xpath('//*[@class="current-price"]')[0];
+    check((string) $chart->desc === $reading && $initial->tspan[0] . $initial->tspan[1] === $reading, 'Current price label ' . $reading);
     if ($y === null) {
-        check(!isset($today->circle), 'No price point in a gap');
+        check(!isset($cursor->circle), 'No price point in a gap');
     } else {
-        check(isset($today->circle) && (float) $today->circle['cx'] === $x && (float) $today->circle['cy'] === $y, 'Price point at ' . $reading);
+        check(isset($cursor->circle) && (float) $cursor->circle['cx'] === $x && (float) $cursor->circle['cy'] === $y, 'Price point at ' . $reading);
     }
 }
 
@@ -120,7 +122,7 @@ foreach (['+02:00' => [2.5, 'CEST'], '+01:00' => [3.5, 'CET']] as $offset => [$e
     $clock = strtotime('2026-10-25T02:30:00' . $offset);
     $probe->ShowPlan('+1 12:00', '13:15', 30, 2, '');
     $chart = chartXml($probe->fields);
-    check((float) $chart->g[0]->line['x1'] === round(54 + 528 * $elapsed / 25, 3) && str_contains((string) $chart->desc, '02:30 ' . $zone), 'Distinct autumn hour ' . $zone);
+    check((float) $chart->g[0]->g[1]->line['x1'] === round(54 + 528 * $elapsed / 25, 3) && str_contains((string) $chart->desc, '02:30 ' . $zone), 'Distinct autumn hour ' . $zone);
 }
 $clock = strtotime('2026-12-31T23:59:59+01:00');
 $probe->ShowPlan('23:00', '01:00', 30, 2, '');

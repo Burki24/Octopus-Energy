@@ -33,7 +33,6 @@ class OctopusDemoElectricity extends IPSModuleStrict
         $this->RegisterPropertyString('Location', '');
         $this->RegisterMessage(0, IPS_KERNELSTARTED);
         $this->RegisterTimer('PriceChange', 0, 'OEPOWER_Update($_IPS["TARGET"]);');
-        $this->RegisterTimer('PlannerMinute', 0, 'IPS_RequestAction($_IPS["TARGET"], "RefreshPlanner", true);');
 
         $rate = $this->DecimalPresentation('ct/kWh', 2);
         $available = $this->BooleanPresentation($this->Translate('Yes'), $this->Translate('No'));
@@ -51,7 +50,6 @@ class OctopusDemoElectricity extends IPSModuleStrict
     {
         parent::ApplyChanges();
         $this->Update();
-        $this->wakePlanner();
     }
 
     public function MessageSink(int $TimeStamp, int $SenderID, int $Message, array $Data): void
@@ -66,7 +64,6 @@ class OctopusDemoElectricity extends IPSModuleStrict
         $event = $this->DecodeDataFlowMessage($JSONString, Simulation::RESET);
         if (($event['event'] ?? '') === 'restart') {
             $this->SetTimerInterval('PriceChange', 1);
-            $this->wakePlanner();
         }
         return '';
     }
@@ -104,6 +101,7 @@ class OctopusDemoElectricity extends IPSModuleStrict
             $ms = in_array($issue, ['expired', 'unknown'], true) ? 0 : 30000;
         }
         $this->SetTimerInterval('PriceChange', $ms);
+        $this->refreshPlanner($data);
     }
 
     /** Calculate one hypothetical constant-load run. No switching output. */
@@ -175,19 +173,27 @@ class OctopusDemoElectricity extends IPSModuleStrict
 
     public function RequestAction(string $Ident, mixed $Value): void
     {
-        if ($Ident === 'TogglePlanner') {
-            $this->SetBuffer('PlannerOpen', $this->GetBuffer('PlannerOpen') === '1' ? '0' : '1');
-        } elseif ($Ident !== 'RefreshPlanner') {
+        if ($Ident !== 'TogglePlanner') {
             throw new InvalidArgumentException('Unknown action');
         }
+        $open = $this->GetBuffer('PlannerOpen') !== '1';
+        $this->SetBuffer('PlannerOpen', $open ? '1' : '0');
+        if ($open) {
+            $this->refreshPlanner($this->source());
+        }
+    }
+
+    /** The SVG handles minutes locally. Replace it at the existing tariff and day boundaries. */
+    private function refreshPlanner(array $data): void
+    {
+        if ($this->GetBuffer('PlannerOpen') !== '1') {
+            return;
+        }
         $state = $this->GetBuffer('PlannerPreview');
-        if ($this->GetBuffer('PlannerOpen') !== '1' || $state === '') {
-            $this->SetTimerInterval('PlannerMinute', 0);
+        if ($state === '') {
             return;
         }
         $preview = json_decode($state, true, 8, JSON_THROW_ON_ERROR);
-        $data = $this->source();
-        $this->schedulePlannerMinute($data);
 
         // Keep the absolute run, including its remaining portion after midnight.
         // Only a different tariff, demo mode or connection needs a new result.
@@ -200,25 +206,6 @@ class OctopusDemoElectricity extends IPSModuleStrict
         $this->updateChartFields($preview['text'], $svg, true);
     }
 
-    private function wakePlanner(): void
-    {
-        if ($this->GetBuffer('PlannerOpen') === '1') {
-            $this->SetTimerInterval('PlannerMinute', 1);
-        }
-    }
-
-    private function schedulePlannerMinute(array $data): void
-    {
-        if ($this->GetBuffer('PlannerOpen') !== '1') {
-            return;
-        }
-        $interval = isset($data['now']) ? (60 - $data['now'] % 60) * 1000 : 60000;
-        if (in_array($data['issue'] ?? '', ['expired', 'unknown', 'gateway'], true)) {
-            $interval = 0;
-        }
-        $this->SetTimerInterval('PlannerMinute', $interval);
-    }
-
     private function updateChartFields(string $text, string $svg, bool $imageOnly = false): void
     {
         if (!$imageOnly) {
@@ -227,7 +214,7 @@ class OctopusDemoElectricity extends IPSModuleStrict
         $visible = $svg !== '';
         if ($visible && !$this->UpdateFormField('PriceChart', 'image', SVGPreviewHelper::dataUri($svg))) {
             $visible = false;
-            $this->SetTimerInterval('PlannerMinute', 0);
+            $this->SetBuffer('PlannerPreview', '');
         }
         if (!$imageOnly || !$visible) {
             $this->UpdateFormField('PriceChart', 'visible', $visible);
@@ -250,7 +237,6 @@ class OctopusDemoElectricity extends IPSModuleStrict
     private function chartPreview(string $start, string $end, int $minutes, float $power, string $limit): array
     {
         $data = $this->source();
-        $this->schedulePlannerMinute($data);
         return $this->prepareChart($data, [$start, $end, $minutes, is_finite($power) ? $power : 0, $limit]);
     }
 
