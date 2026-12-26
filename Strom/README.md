@@ -21,29 +21,62 @@ Alle Variablen sind schreibgeschützt. Zeiten beziehen sich auf die Simulation u
 | `NextAvailable` | Boolean | Es gibt einen direkt anschließenden Preis |
 | `NextPrice` | Float | Direkt anschließender Preis in ct/kWh |
 | `TomorrowAvailable` | Boolean | Der gesamte nächste Berliner Kalendertag ist abgedeckt |
-| `LastUpdate` | Integer | Zeitpunkt des Ladens auf der Beispieluhr |
+| `LastUpdate` | Integer | Ladezeitpunkt im Gateway, beim Mittagsbeispiel auf der Beispieluhr |
 | `MarketData` | String | JSON-Liste der gelieferten Intervalle des aktuellen Vertrags mit `start`, `end` und `price` in ct/kWh |
+
+Im Standardmodus umfasst `MarketData` heute und morgen von 00:00 Uhr heute bis zum Ende des Folgetags nach Berliner Zeit. Für `DEMO-A` / `M1` sind das normalerweise 192 Viertelstunden. Der Tag der Zeitumstellung hat im Frühjahr 92 und im Herbst 100 Viertelstunden. Der Timer aktualisiert die Reihe um Mitternacht.
 
 Fehlende Preise und Gültigkeitszeiten werden ausgeblendet. Zuletzt gespeicherte Werte können erhalten bleiben. Lies den aktuellen Preis nur bei `DataValid` und den Folgepreis nur bei `NextAvailable`. Auch 0 und negative Preise sind möglich. Eine Lücke in der Vorschau wird im Status gemeldet. Bei unklarer Vertragslage oder abgelaufenem Vertrag ist die Preisliste leer.
 
 ## Preisplaner
 
-`OEPOWER_Plan(int $InstanceID, string $Request): string` berechnet je Aufruf einen Verbraucher mit gleichbleibender Leistung. Verwende die ID der Strominstanz. Übergebe ein JSON-Objekt mit frühestem Start `earliest` und spätestem Ende `latest` als ganze Unix-Sekunden, positiver ganzzahliger Laufzeit `seconds` und positiver Leistung `powerKW` in kW. Das optionale Feld `maxPrice` begrenzt **jedes** berührte Intervall in ct/kWh. Auch eine Grenze von 0 ist zulässig.
+Öffne **Preisplaner · Simulation** im Konfigurationsformular. Die Berechnung verwendet die gespeicherte Zuordnung zu Konto und Marktlokation. Änderungen an dieser Zuordnung musst du vorher übernehmen.
 
-Beispiel für DEMO-A / M1 mit `$stromID` als ID deiner Strominstanz im Demozeitraum
+| Eingabe | Vorgabe | Bedeutung |
+| --- | --- | --- |
+| Starttag | Heute | Heute oder morgen nach der Uhr des Gateways |
+| Frühester Start | 12:00 | Berliner Uhrzeit im Format HH:MM |
+| Spätestes Ende | 13:15 | Eine frühere Uhrzeit gilt für den Folgetag. 24:00 steht für das Tagesende. |
+| Laufzeit | 30 min | Ganze Minuten, mindestens eine, ohne Unterbrechung |
+| Konstante Leistung | 2 kW | Leistung während des Laufs, ab 0,001 kW im Formular |
+| Höchstpreis | leer | Optional in ct/kWh für jedes Intervall. Komma oder Punkt sind möglich. Null und negative Grenzen gelten ausdrücklich. |
+
+Wähle **Günstigstes Zeitfenster finden**. Für `DEMO-A` / `M1` ergeben die Vorgaben 12:15 bis 12:45 Uhr, 1,00 kWh Verbrauch, 10,00 ct/kWh im Mittel und 0,10 € Stromkosten. Mit einem Höchstpreis von 11 ct/kWh scheidet dieser Lauf aus, weil die ersten 15 Minuten 12 ct/kWh kosten.
+
+**Über Mitternacht testen** kannst du mit **Heute**, 23:00 bis 01:00 Uhr, 30 Minuten und 2 kW. Das Ergebnis ist 23:45 bis 00:15 Uhr für 0,05 € bei durchschnittlich 5 ct/kWh. Ein Höchstpreis von 6 ct/kWh erlaubt den Lauf, 5 ct/kWh schließen ihn aus.
+
+Für einen ganzen Tag wähle 00:00 bis 24:00 Uhr. Gleiche Start- und Endzeiten sind ungültig. Die Vorschau reicht bis morgen um 24:00 Uhr. Bei der Zeitumstellung dürfen die eingegebenen Uhrzeiten weder ausfallen noch doppelt vorkommen. Für eine bestimmte der beiden Herbststunden nutze `OEPOWER_Plan` mit Unix-Zeitpunkten.
+
+Wenn kein Fenster passt, zeigt der Dialog an, ob durchgängige Preisdaten fehlen oder der Höchstpreis zu niedrig ist. Im optionalen Mittagsbeispiel ist **Heute** der 15. Januar 2026. Nur dort enden die Preise um 13:15 Uhr und lassen sich im Gateway neu starten. Die Eingaben gelten nur im geöffneten Formular. Ein Ergebnis löst keine Schaltung aus.
+
+### Vorschau per PHP
+
+`OEPOWER_PreviewPlan(int $InstanceID, string $Start, string $End, int $Minutes, float $PowerKW, string $Limit): string` liefert denselben lokalisierten Text wie der Dialog, einschließlich möglicher Eingabe- und Statusmeldungen. Stelle der Startzeit für morgen `+1 ` voran. Übergib für einen Lauf ohne Höchstpreis eine leere Zeichenfolge.
 
 ```php
+echo OEPOWER_PreviewPlan($stromID, '23:00', '01:00', 30, 2.0, '');
+echo OEPOWER_PreviewPlan($stromID, '+1 12:00', '13:15', 30, 2.0, '');
+```
+
+### Strukturierte Ergebnisse per PHP
+
+`OEPOWER_Plan(int $InstanceID, string $Request): string` berechnet je Aufruf einen Verbraucher mit gleichbleibender Leistung. Verwende die ID der Strominstanz. Übergebe ein JSON-Objekt mit frühestem Start `earliest` und spätestem Ende `latest` als ganze Unix-Sekunden, positiver ganzzahliger Laufzeit `seconds` und positiver Leistung `powerKW` in kW. Das optionale Feld `maxPrice` begrenzt **jedes** berührte Intervall in ct/kWh. Auch eine Grenze von 0 ist zulässig.
+
+Dieses Beispiel plant über Mitternacht für DEMO-A / M1 im Standardmodus. Setze für `$stromID` die ID deiner Strominstanz ein.
+
+```php
+$heute = new DateTimeImmutable('today', new DateTimeZone('Europe/Berlin'));
 $antwort = OEPOWER_Plan($stromID, json_encode([
-    'earliest' => strtotime('2026-01-15T12:00:00+01:00'),
-    'latest'   => strtotime('2026-01-15T13:15:00+01:00'),
+    'earliest' => $heute->setTime(23, 0)->getTimestamp(),
+    'latest'   => $heute->modify('+1 day')->setTime(1, 0)->getTimestamp(),
     'seconds'  => 1800,
     'powerKW'  => 2,
-    'maxPrice' => 12
+    'maxPrice' => 6
 ]));
 $ergebnis = json_decode($antwort, true);
 ```
 
-Die Antwort enthält `simulation: true` und im Erfolgsfall `plan` mit `start`, `end`, dem zeitgewichteten Mittel `average` in ct/kWh und `costEUR` in Euro. Im Beispiel ergibt sich 12:15 bis 12:45 Uhr für 0,10 € bei 10 ct/kWh. Bei gleichen Kosten gewinnt der frühere Start. Die Simulation erlaubt rückblickende Berechnungen innerhalb des momentan aktiven Vertrags.
+Die Antwort enthält `simulation: true` und im Erfolgsfall `plan` mit `start`, `end`, dem zeitgewichteten Mittel `average` in ct/kWh und `costEUR` in Euro. Im Beispiel ergibt sich 23:45 bis 00:15 Uhr für 0,05 € bei 5 ct/kWh. Bei gleichen Kosten gewinnt der frühere Start. Die Simulation erlaubt rückblickende Berechnungen innerhalb des momentan aktiven Vertrags.
 
 `plan: null` bedeutet, dass es kein vollständiges passendes Fenster gibt. Bei fehlerhafter Eingabe enthält die Antwort `issue` mit `parameters`. Bei fehlender Verbindung, ungültigen Preisen oder unklarem Vertrag beschreibt `issue` den jeweiligen Ausfall. Es erfolgt weder eine Vormerkung noch eine Gerätefreigabe.
 

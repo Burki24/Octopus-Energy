@@ -120,6 +120,106 @@ class OctopusDemoElectricity extends IPSModuleStrict
         }
     }
 
+    /** Read-only form preview. Prefix the start with "+1 " to select tomorrow. */
+    public function PreviewPlan(string $Start, string $End, int $Minutes, float $PowerKW, string $Limit): string
+    {
+        $data = $this->source();
+        if (isset($data['issue'])) {
+            return match ($data['issue']) {
+                'gateway', 'unknown' => $this->Translate('Check the demo gateway and location IDs'),
+                'ambiguous'          => $this->Translate('Multiple active contracts'),
+                'expired'            => $this->Translate('No active contract. Restart the simulation in the gateway.'),
+                default              => $this->Translate('Check simulation data in the gateway')
+            };
+        }
+        $day = (new DateTimeImmutable('@' . $data['now']))->setTimezone(new DateTimeZone('Europe/Berlin'))->setTime(0, 0);
+        $window = $this->planningWindow($day, trim($Start), trim($End));
+        if (is_string($window)) {
+            return $window;
+        }
+        [$from, $to] = $window;
+        if ($Minutes < 1 || $Minutes > intdiv($to - $from, 60)) {
+            return $this->Translate('Choose a positive duration that fits in the selected window.');
+        }
+        if (!is_finite($PowerKW) || $PowerKW <= 0) {
+            return $this->Translate('Enter a positive power in kW.');
+        }
+        $limit = str_replace(',', '.', trim($Limit));
+        if ($limit !== '' && (!preg_match('/^[+-]?[0-9]+(?:\.[0-9]+)?$/D', $limit) || !is_finite((float) $limit))) {
+            return $this->Translate('Enter a number for the price limit or leave it blank.');
+        }
+        $cap = $limit === '' ? null : (float) $limit;
+        $prices = new Prices($data['rows']);
+        $seconds = $Minutes * 60;
+        $plan = Planner::best($prices, $from, $to, $seconds, $PowerKW, $cap);
+        if ($plan === null) {
+            if ($cap !== null && Planner::best($prices, $from, $to, $seconds, $PowerKW) !== null) {
+                return $this->Translate('No complete window meets the price limit.');
+            }
+            return $this->Translate('No complete window has price data for the entire duration.');
+        }
+        $energy = $PowerKW * ($Minutes / 60);
+        if (!is_finite($energy) || !is_finite($plan['costEUR'])) {
+            return $this->Translate('Enter a smaller power in kW.');
+        }
+        return $this->formatPreview($day, $plan, $energy);
+    }
+
+    private function planningWindow(DateTimeImmutable $day, string $start, string $end): array|string
+    {
+        $tomorrow = str_starts_with($start, '+1 ');
+        if ($tomorrow) {
+            $day = $day->modify('+1 day');
+            $start = trim(substr($start, 3));
+        }
+        $pattern = '/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/D';
+        if (!preg_match($pattern, $start) || ($end !== '24:00' && !preg_match($pattern, $end))) {
+            return $this->Translate('Enter both times in HH:MM format.');
+        }
+        if ($start === $end) {
+            return $this->Translate('Choose a different start and end time.');
+        }
+        if ($tomorrow && $end < $start && $end !== '00:00') {
+            return $this->Translate('The forecast ends at midnight after tomorrow.');
+        }
+        $overnight = $end < $start || $end === '24:00';
+        $lastDay = $overnight ? $day->modify('+1 day') : $day;
+        $times = [];
+        foreach ([[$day, $start], [$lastDay, $end === '24:00' ? '00:00' : $end]] as [$date, $time]) {
+            [$hour, $minute] = explode(':', $time);
+            $local = $date->setTime((int) $hour, (int) $minute);
+            $timestamp = $local->getTimestamp();
+            // Berlin skips one hour in March and repeats one hour in October.
+            if ($local->format('H:i') !== $time
+                || $local->setTimestamp($timestamp - 3600)->format('H:i') === $time
+                || $local->setTimestamp($timestamp + 3600)->format('H:i') === $time) {
+                return $this->Translate('Choose an unambiguous time outside the daylight saving change.');
+            }
+            $times[] = $timestamp;
+        }
+        return $times;
+    }
+
+    private function formatPreview(DateTimeImmutable $day, array $plan, float $energy): string
+    {
+        $format = function (float $value): string
+        {
+            // Keep two significant digits for small non-zero amounts.
+            $digits = $value != 0 && abs($value) < 0.01 ? 1 - (int) floor(log10(abs($value))) : 2;
+            return number_format($value, $digits, $this->Translate('.'), '');
+        };
+        return implode("\n", [
+            sprintf(
+                $this->Translate('Simulation · %s–%s (Berlin)'),
+                $day->setTimestamp($plan['start'])->format('d.m.Y H:i T'),
+                $day->setTimestamp($plan['end'])->format('d.m.Y H:i T')
+            ),
+            $this->Translate('Energy') . ' · ' . $format($energy) . ' kWh',
+            $this->Translate('Average price') . ' · ' . $format($plan['average']) . ' ct/kWh',
+            $this->Translate('Energy cost') . ' · ' . $format($plan['costEUR']) . ' €'
+        ]);
+    }
+
     private function source(): array
     {
         if (IPS_GetKernelRunlevel() !== KR_READY) {

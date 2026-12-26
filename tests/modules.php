@@ -53,6 +53,8 @@ namespace {
     }
 
     $gateway = createModule('Gateway');
+    IPS_SetProperty($gateway, 'ReplayExample', true);
+    IPS_ApplyChanges($gateway);
     $cfg = createModule('Konfigurator');
     check(discover($cfg) === [], 'Disconnected configurator');
     IPS_ConnectInstance($cfg, $gateway);
@@ -67,6 +69,32 @@ namespace {
     check(reading($power, 'DataValid') && !reading($power, 'TomorrowAvailable'), 'Current, no tomorrow');
     $market = json_decode(reading($power, 'MarketData'), true, 8, JSON_THROW_ON_ERROR);
     check($market === $rows, 'MarketData exact JSON fields, Unix seconds and cents');
+    $form = json_decode(file_get_contents(__DIR__ . '/../Strom/form.json'), true, 32, JSON_THROW_ON_ERROR);
+    $planner = array_column($form['actions'], null, 'name')['PricePlanner'] ?? null;
+    check(isset($planner['items']), 'Planner is available in the electricity form');
+    $defaults = array_column($planner['items'], 'value', 'name');
+    $button = array_column($planner['items'], null, 'name')['CalculatePlan'];
+    check($defaults['PlanDay'] === 0 && $button['onClick'] === 'echo OEPOWER_PreviewPlan($id, ($PlanDay == 1 ? \'+1 \' : \'\') . $PlanStart, $PlanEnd, $PlanMinutes, $PlanPower, $PlanLimit);' && !$button['link'], 'Read-only preview dialog');
+    $preview = OEPOWER_PreviewPlan($power, $defaults['PlanStart'], $defaults['PlanEnd'], $defaults['PlanMinutes'], $defaults['PlanPower'], $defaults['PlanLimit']);
+    check(str_contains($preview, '12:15') && str_contains($preview, '12:45') && str_contains($preview, '1.00 kWh') && str_contains($preview, '10.00 ct/kWh') && str_contains($preview, '0.10 €'), 'Default plan and energy');
+    check(OEPOWER_PreviewPlan($power, '12:00', '13:15', 30, 2, '12,00') === $preview, 'Inclusive ceiling with decimal comma');
+    $small = OEPOWER_PreviewPlan($power, '12:00', '13:15', 1, 0.001, '');
+    check(str_contains($small, '0.000017 kWh') && str_contains($small, '0.0000013 €'), 'Small positive amounts remain visible');
+    check(str_contains(OEPOWER_PreviewPlan($power, '12:00', '13:15', 30, 2, '0'), 'price limit'), 'Zero is a real ceiling');
+    check(str_contains(OEPOWER_PreviewPlan($power, '12:00', '13:15', 30, 2, '11.99'), 'price limit'), 'Limit applies to each interval');
+    foreach ([
+        ['24:00', '13:15', 30, 2, '', 'HH:MM'],
+        ['12:00', '12:60', 30, 2, '', 'HH:MM'],
+        ['12:00', '12:00', 30, 2, '', 'end time'],
+        ['12:00', '12:15', 30, 2, '', 'duration'],
+        ['12:00', '13:15', 0, 2, '', 'duration'],
+        ['12:00', '13:15', 30, 0, '', 'power'],
+        ['12:00', '13:15', 30, PHP_FLOAT_MAX, '', 'smaller power'],
+        ['12:00', '13:15', 30, 2, '1,2.3', 'number']
+    ] as [$from, $to, $minutes, $kw, $limit, $hint]) {
+        check(str_contains(OEPOWER_PreviewPlan($power, $from, $to, $minutes, $kw, $limit), $hint), 'Preview validation ' . $hint);
+    }
+    check(reading($power, 'MarketData') === json_encode($market) && reading($power, 'DataValid'), 'Preview leaves prices unchanged');
     $startClock = $clock;
     $clock += 899;
     IPS_ApplyChanges($gateway);
@@ -88,6 +116,9 @@ namespace {
     $clock += 900;
     IPS_ApplyChanges($fixed);
     check(reading($fixed, 'CurrentPrice') == -1.25 && reading($fixed, 'NextPrice') == 0 && reading($fixed, 'NextAvailable'), 'Negative and zero');
+    check(str_contains(OEPOWER_PreviewPlan($fixed, '12:30', '13:15', 30, 2, '-1,25'), '-1.25 ct/kWh'), 'Negative price and negative ceiling');
+    $free = OEPOWER_PreviewPlan($fixed, '13:00', '13:15', 15, 2, '0');
+    check(str_contains($free, '0.00 ct/kWh') && str_contains($free, '0.00 €'), 'True zero price and cost');
     check(discover($cfg)[1]['contract'] === 'TOU' && discover($cfg)[1]['instanceID'] === $fixed, 'New contract, same identity');
     check(IPS_GetChildrenIDs($fixed) === $ids && IPS_GetName($priceID) === 'Custom', 'Stable variable IDs and name');
     $clock = $startClock + 3600;
@@ -97,6 +128,7 @@ namespace {
     InstanceManager::getInstanceInterface($power)->MessageSink($clock, 0, IPS_KERNELSTARTED, []);
     check(!reading($power, 'DataValid') && reading($power, 'MarketData') === '[]' && reading($power, 'CurrentPrice') == 16, 'Expired after restart, preserve history');
     check(!isset(json_decode(OEPOWER_Plan($power, json_encode($request)), true)['plan']), 'No expired plan');
+    check(str_contains(OEPOWER_PreviewPlan($power, '12:00', '13:15', 30, 2, ''), 'Restart the simulation'), 'Expired preview');
     IPS_RequestAction($gateway, 'RestartDemo', true);
     check($timer->invoke(InstanceManager::getInstanceInterface($power), 'PriceChange') === 1, 'Reset notifies child');
     OEPOWER_Update($power);
@@ -112,6 +144,8 @@ namespace {
     check(IPS_GetInstance($power)['InstanceStatus'] === 205 && !reading($power, 'NextAvailable'), 'Gap flagged before missing interval');
     $plan = json_decode(OEPOWER_Plan($power, json_encode($request)), true)['plan'];
     check($plan['start'] === $noon + 2700 && $plan['average'] === 20, 'Simulated gap replans');
+    check(str_contains(OEPOWER_PreviewPlan($power, '12:00', '13:15', 30, 2, ''), '20.00 ct/kWh'), 'Preview skips gap');
+    check(str_contains(OEPOWER_PreviewPlan($power, '12:15', '12:45', 30, 2, '0'), 'price data'), 'Missing data takes precedence over ceiling');
     $request['earliest'] = $noon + 900;
     $request['latest'] = $noon + 2700;
     check(json_decode(OEPOWER_Plan($power, json_encode($request)), true) === ['simulation' => true, 'plan' => null], 'No permission on gap');
@@ -125,8 +159,11 @@ namespace {
     OEPOWER_Update($power);
     check(IPS_GetInstance($power)['InstanceStatus'] === 202 && reading($power, 'MarketData') === '[]', 'Ambiguous status');
     check(!isset(discover($cfg)[0]['create']) && discover($cfg)[0]['instanceID'] === $power, 'Preserve ambiguous instance');
+    check(OEPOWER_PreviewPlan($power, '12:00', '13:15', 30, 2, '') === 'Multiple active contracts', 'Ambiguous preview');
     $second = createModule('Gateway');
     IPS_ConnectInstance($cfg, $second);
     check(array_column(discover($cfg), 'instanceID') === [0, 0, 0], 'Connection scope');
+    IPS_DisconnectInstance($power);
+    check(OEPOWER_PreviewPlan($power, '12:00', '13:15', 30, 2, '') === 'Check the demo gateway and location IDs', 'No preview without gateway');
     echo "Symcon module integration passed\n";
 }

@@ -13,12 +13,14 @@
 
 Die Bibliothek ist noch unveröffentlicht. Für eine getrennte Testumgebung wird die komplette lokale Bibliothek einschließlich der Beispieldaten benötigt. Eine Installation über den Module Store ist noch nicht verfügbar.
 
-1. Lege ein [Octopus Demo Gateway](Gateway/README.md) an. Die Beispieluhr startet am 15. Januar 2026 um 12:00 Uhr Berliner Zeit.
+1. Lege ein [Octopus Demo Gateway](Gateway/README.md) an. Es simuliert zwei vollständige Kalendertage ab heute um 00:00 Uhr Berliner Zeit.
 2. Verbinde den [Octopus Demo Konfigurator](Konfigurator/README.md) mit diesem Gateway. Wähle das Konto `DEMO-A` und die Marktlokation `M1`.
-3. Erstelle die [Strominstanz](Strom/README.md). Sie zeigt zunächst 30 ct/kWh und als Folgepreis 12 ct/kWh. Nach 15 Minuten wechselt sie auf 12 und 8 ct/kWh.
-4. Mit dem [Preisplaner](Strom/README.md#preisplaner) berechnest du für 30 Minuten bei 2 kW einen Beispielpreis von 0,10 €. Der günstigste Lauf beginnt um 12:15 Uhr.
+3. Erstelle die [Strominstanz](Strom/README.md). Sie zeigt den aktuellen Preis, den Folgepreis und **Morgen vollständig** an.
+4. Öffne den [Preisplaner · Simulation](Strom/README.md#preisplaner). Wähle **Heute**, gib **23:00** als Start und **01:00** als Ende ein. Belasse die Laufzeit bei 30 Minuten und die Leistung bei 2 kW. Klicke auf **Günstigstes Zeitfenster finden**.
 
-Die Beispieldaten enden um 13:15 Uhr. Mit **Simulation neu starten** im Gateway setzt du die Uhr für alle zugehörigen Instanzen zurück. Ein Neustart von Symcon setzt die Uhr nicht zurück.
+Das günstigste Fenster liegt zwischen **23:45 Uhr heute und 00:15 Uhr morgen**. Die beiden Viertelstunden kosten 6 und 4 ct/kWh. Bei 1 kWh Verbrauch ergibt das **0,05 €**. Um Mitternacht wird der bisherige Folgetag zu heute und ein neuer Tag kommt hinzu.
+
+Mit den Formularvorgaben von 12:00 bis 13:15 Uhr ergibt sich weiterhin ein Lauf von 12:15 bis 12:45 Uhr für 0,10 €. Für die ursprüngliche Demo mit Vertragswechsel und ablaufenden Preisen aktiviere im Gateway das **Mittagsbeispiel**.
 
 ## Lizenz
 

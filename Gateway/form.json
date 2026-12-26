@@ -2,7 +2,12 @@
     "elements": [
         {
             "type": "Label",
-            "caption": "Simulation starts on 15 January 2026 at 12:00 Berlin time. No device control."
+            "caption": "Simulated prices for today and tomorrow in Berlin. No device control."
+        },
+        {
+            "type": "CheckBox",
+            "name": "ReplayExample",
+            "caption": "Replay the midday example from 15 January 2026 (12:00–13:15) instead"
         }
     ],
     "actions": [

@@ -17,6 +17,76 @@
     ],
     "actions": [
         {
+            "type": "ExpansionPanel",
+            "name": "PricePlanner",
+            "caption": "Price planner · Simulation",
+            "expanded": true,
+            "items": [
+                {
+                    "type": "Label",
+                    "caption": "Berlin time · An earlier end time means the following day. No device control."
+                },
+                {
+                    "type": "Select",
+                    "name": "PlanDay",
+                    "caption": "Start day",
+                    "value": 0,
+                    "options": [
+                        {
+                            "caption": "Today",
+                            "value": 0
+                        },
+                        {
+                            "caption": "Tomorrow",
+                            "value": 1
+                        }
+                    ]
+                },
+                {
+                    "type": "ValidationTextBox",
+                    "name": "PlanStart",
+                    "caption": "Earliest start (HH:MM)",
+                    "value": "12:00"
+                },
+                {
+                    "type": "ValidationTextBox",
+                    "name": "PlanEnd",
+                    "caption": "Latest end (HH:MM)",
+                    "value": "13:15"
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "PlanMinutes",
+                    "caption": "Duration",
+                    "suffix": "min",
+                    "minimum": 1,
+                    "value": 30
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "PlanPower",
+                    "caption": "Constant power",
+                    "suffix": "kW",
+                    "digits": 3,
+                    "minimum": 0.001,
+                    "value": 2
+                },
+                {
+                    "type": "ValidationTextBox",
+                    "name": "PlanLimit",
+                    "caption": "Price limit (ct/kWh, optional)",
+                    "value": ""
+                },
+                {
+                    "type": "Button",
+                    "name": "CalculatePlan",
+                    "caption": "Find cheapest window",
+                    "link": false,
+                    "onClick": "echo OEPOWER_PreviewPlan($id, ($PlanDay == 1 ? '+1 ' : '') . $PlanStart, $PlanEnd, $PlanMinutes, $PlanPower, $PlanLimit);"
+                }
+            ]
+        },
+        {
             "type": "ColumnLayout",
             "name": "PayPalDonation",
             "items": [

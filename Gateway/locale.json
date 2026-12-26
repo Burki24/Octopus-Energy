@@ -1,7 +1,8 @@
 {
     "translations": {
         "de": {
-            "Simulation starts on 15 January 2026 at 12:00 Berlin time. No device control.": "Simulation ab 15. Januar 2026 um 12:00 Uhr Berliner Zeit. Keine Gerätesteuerung.",
+            "Simulated prices for today and tomorrow in Berlin. No device control.": "Simulierte Preise für heute und morgen nach Berliner Zeit. Keine Gerätesteuerung.",
+            "Replay the midday example from 15 January 2026 (12:00–13:15) instead": "Stattdessen Mittagsbeispiel vom 15. Januar 2026 abspielen (12:00–13:15 Uhr)",
             "Octopus Demo Gateway": "Octopus Demo Gateway",
             "Restart simulation": "Simulation neu starten",
             "Cannot load simulated data": "Simulierte Daten nicht lesbar",

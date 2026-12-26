@@ -48,6 +48,8 @@ foreach (['Gateway' => 2, 'Konfigurator' => 4, 'Strom' => 3] as $folder => $type
     foreach ($form['elements'] as $field) {
         if ($field['type'] === 'ValidationTextBox') {
             verify(str_contains($code, "RegisterPropertyString('" . $field['name'] . "'"), $field['name']);
+        } elseif ($field['type'] === 'CheckBox') {
+            verify(str_contains($code, "RegisterPropertyBoolean('" . $field['name'] . "'"), $field['name']);
         }
     }
     array_walk_recursive($form, static function ($value, $key) use ($de): void

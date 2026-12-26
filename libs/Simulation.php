@@ -10,14 +10,26 @@ require_once __DIR__ . '/Tariffs.php';
 
 interface Transport
 {
-    /** Returns status, body and optional retryAfter in seconds. */
+    /** Returns status and body, optionally retryAfter (seconds) or day (Unix timestamp of local midnight). */
     public function viewer(): array;
 }
 
 final class FixtureTransport implements Transport
 {
+    public function __construct(private readonly ?int $day = null)
+    {
+    }
+
     public function viewer(): array
     {
+        if ($this->day !== null) {
+            $path = __DIR__ . '/../tests/fixtures/daily.php';
+            if (!is_readable($path)) {
+                return ['status' => 404];
+            }
+            $generate = require $path;
+            return ['status' => 200, 'day' => $this->day, 'body' => json_encode($generate($this->day), JSON_THROW_ON_ERROR)];
+        }
         $path = __DIR__ . '/../tests/fixtures/viewer.json';
         return is_readable($path) ? ['status' => 200, 'body' => file_get_contents($path)] : ['status' => 404];
     }
@@ -46,7 +58,7 @@ final class Simulation
                 $response = json_decode($result['body'], true, 64, JSON_THROW_ON_ERROR);
                 if (empty($response['errors'])) {
                     $sites = Tariffs::sites($response['data'] ?? []);
-                    return ['anchor' => $clock, 'sites' => $sites];
+                    return ['anchor' => $clock, 'sites' => $sites, 'day' => $result['day'] ?? null];
                 }
                 $issue = 'partial';
                 foreach ($response['errors'] as $error) {
@@ -76,7 +88,8 @@ final class Simulation
         if (!isset($cache['anchor'], $cache['sites']) || $clock < $cache['anchor']) {
             return ['issue' => 'invalid'];
         }
-        $now = self::START + $clock - $cache['anchor'];
+        $updated = isset($cache['day']) ? $cache['anchor'] : self::START;
+        $now = isset($cache['day']) ? $clock : self::START + ($clock - $cache['anchor']);
         $list = ($request['operation'] ?? '') === 'discover';
         $sites = [];
         foreach ($cache['sites'] as $site) {
@@ -89,7 +102,7 @@ final class Simulation
                 $result = ['issue' => 'invalid'];
             }
             if (!$list && ($request['operation'] ?? '') === 'prices') {
-                return $result + ['now' => $now, 'updated' => self::START];
+                return $result + ['now' => $now, 'updated' => $updated];
             }
             unset($site['agreements'], $result['rows']);
             $sites[] = $site + $result;
