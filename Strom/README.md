@@ -48,3 +48,7 @@ Die Antwort enthält `simulation: true` und im Erfolgsfall `plan` mit `start`, `
 `plan: null` bedeutet, dass es kein vollständiges passendes Fenster gibt. Bei fehlerhafter Eingabe enthält die Antwort `issue` mit `parameters`. Bei fehlender Verbindung, ungültigen Preisen oder unklarem Vertrag beschreibt `issue` den jeweiligen Ausfall. Es erfolgt weder eine Vormerkung noch eine Gerätefreigabe.
 
 `OEPOWER_Update(int $InstanceID): void` aktualisiert die Variablen aus dem lokalen Demo-Gateway und plant den nächsten Wechsel. Normalerweise übernimmt das der Timer. Die Funktion gibt keinen Wert zurück. Maßgeblich sind Instanzstatus und Verfügbarkeitsvariablen.
+
+## Spenden
+
+Unter **Spenden / Schenkung** im Konfigurationsformular öffnet ein Klick auf das PayPal-Logo die PayPal.Me-Seite des Autors.

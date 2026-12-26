@@ -5,6 +5,7 @@
 [![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-555)](LICENSE)
 [![Check Style](https://github.com/Burki24/Octopus-Energy/actions/workflows/style.yml/badge.svg?branch=dev)](https://github.com/Burki24/Octopus-Energy/actions/workflows/style.yml?query=branch%3Adev)
 [![Tests](https://github.com/Burki24/Octopus-Energy/actions/workflows/tests.yml/badge.svg?branch=dev)](https://github.com/Burki24/Octopus-Energy/actions/workflows/tests.yml?query=branch%3Adev)
+[![PayPal.Me](https://img.shields.io/badge/PayPal-Me-lightblue.svg)](#spenden)
 
 **Offline-Simulation für IP-Symcon 9.0+ mit PHP 8.5.** Mit drei fiktiven Verbrauchsstellen kannst du Strompreise vergleichen und den günstigsten zusammenhängenden Zeitraum für einen Verbraucher berechnen. Es gibt keine Anmeldung, keine Gerätebefehle und keine Schaltfreigabe. Verwende die Beispielwerte nicht zur Steuerung.
 
@@ -24,3 +25,11 @@ Die Beispieldaten enden um 13:15 Uhr. Mit **Simulation neu starten** im Gateway 
 [PolyForm Noncommercial 1.0.0](LICENSE) gilt für den Projektcode. Die mitgelieferten [Symcon-Helper](libs/helper/README.md) stehen unter der [MIT-Lizenz](libs/helper/LICENSE).
 
 [Änderungen](CHANGELOG.md)
+
+## Spenden
+
+In den Konfigurationsformularen aller drei Module findest du das PayPal-Logo unter **Spenden / Schenkung**.
+
+Mit einer freiwilligen Spende kannst du die Weiterentwicklung von Octopus-Energy unterstützen.
+
+[![PayPal.Me](https://img.shields.io/badge/PayPal-Me-lightblue.svg)](https://www.paypal.me/BurkhardKneiseler)

@@ -7,3 +7,7 @@ Lege das Gateway einmal an und wähle es als übergeordnete Instanz im [Konfigur
 **Simulation neu starten** lädt die Beispiele neu und setzt die Beispieluhr für die Verbindung auf 12:00 Uhr zurück. Die Strominstanzen aktualisieren sich anschließend. Öffne den Konfigurator erneut, um die Vertragsliste neu einzulesen.
 
 Bei fehlenden oder ungültigen Beispieldaten, unvollständiger Antwort, simulierter abgelaufener Anmeldung oder einem simulierten Limit zeigt der Instanzstatus die Ursache. Bei wiederholten Fehlern verlängert sich die Wartezeit für das erneute Laden.
+
+## Spenden
+
+Unter **Spenden / Schenkung** im Konfigurationsformular öffnet ein Klick auf das PayPal-Logo die PayPal.Me-Seite des Autors.

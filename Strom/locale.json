@@ -20,7 +20,9 @@
             "No active contract. Restart the simulation in the gateway.": "Kein aktiver Vertrag. Simulation im Gateway neu starten.",
             "No price for this time": "Kein Preis für diesen Zeitpunkt",
             "Gap in the price forecast": "Lücke in der Preisvorschau",
-            "Check simulation data in the gateway": "Simulationsdaten im Gateway prüfen"
+            "Check simulation data in the gateway": "Simulationsdaten im Gateway prüfen",
+            "Donations": "Spenden / Schenkung",
+            "You can support the author with a voluntary contribution via PayPal.": "Wenn du den Autor unterstützen möchtest, kannst du freiwillig per PayPal spenden."
         }
     }
 }

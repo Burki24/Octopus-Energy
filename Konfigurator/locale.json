@@ -13,7 +13,9 @@
             "Multiple contracts": "Mehrere Verträge",
             "No active contract": "Kein aktiver Vertrag",
             "Invalid prices": "Preise ungültig",
-            "Demo gateway unavailable": "Demo-Gateway nicht verfügbar"
+            "Demo gateway unavailable": "Demo-Gateway nicht verfügbar",
+            "Donations": "Spenden / Schenkung",
+            "You can support the author with a voluntary contribution via PayPal.": "Wenn du den Autor unterstützen möchtest, kannst du freiwillig per PayPal spenden."
         }
     }
 }

@@ -8,7 +8,9 @@
             "Simulated login expired": "Simulierte Anmeldung abgelaufen",
             "Simulated request limit reached": "Simuliertes Anfragelimit erreicht",
             "Incomplete simulated response": "Simulierte Antwort unvollständig",
-            "Invalid simulation data": "Simulationsdaten ungültig"
+            "Invalid simulation data": "Simulationsdaten ungültig",
+            "Donations": "Spenden / Schenkung",
+            "You can support the author with a voluntary contribution via PayPal.": "Wenn du den Autor unterstützen möchtest, kannst du freiwillig per PayPal spenden."
         }
     }
 }

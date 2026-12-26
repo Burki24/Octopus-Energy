@@ -27,6 +27,13 @@ foreach (['Gateway' => 2, 'Konfigurator' => 4, 'Strom' => 3] as $folder => $type
     $module = metadata($folder . '/module.json');
     $form = metadata($folder . '/form.json');
     $de = metadata($folder . '/locale.json')['translations']['de'];
+    $actions = $form['actions'];
+    verify(count(array_keys(array_column($actions, 'name'), 'PayPalDonation', true)) === 1, $folder . ' donation count');
+    $donation = $actions[array_key_last($actions)];
+    verify($donation['name'] === 'PayPalDonation' && $donation['type'] === 'ColumnLayout', $folder . ' donation placement');
+    $logo = $donation['items'][2];
+    verify($logo['type'] === 'Image' && $logo['link'] === true && str_starts_with($logo['image'], 'data:image/png;base64,'), $folder . ' embedded logo');
+    verify($logo['onClick'] === "echo 'https://www.paypal.com/paypalme/BurkhardKneiseler';", $folder . ' PayPal link');
     $code = file_get_contents($root . '/' . $folder . '/module.php');
     verify($module['type'] === $type && is_file($root . '/' . $folder . '/README.md'), $folder);
     verify(str_contains($code, 'class ' . str_replace(' ', '', $module['name']) . ' extends IPSModuleStrict'), $folder . ' class');
