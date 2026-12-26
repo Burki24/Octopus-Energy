@@ -1,0 +1,42 @@
+{
+    "elements": [
+        {
+            "type": "Label",
+            "caption": "Simulation starts on 15 January 2026 at 12:00 Berlin time. No device control."
+        }
+    ],
+    "actions": [
+        {
+            "type": "Button",
+            "caption": "Restart simulation",
+            "onClick": "IPS_RequestAction($id, 'RestartDemo', true);"
+        }
+    ],
+    "status": [
+        {
+            "code": 201,
+            "icon": "error",
+            "caption": "Cannot load simulated data"
+        },
+        {
+            "code": 202,
+            "icon": "error",
+            "caption": "Simulated login expired"
+        },
+        {
+            "code": 203,
+            "icon": "error",
+            "caption": "Simulated request limit reached"
+        },
+        {
+            "code": 204,
+            "icon": "error",
+            "caption": "Incomplete simulated response"
+        },
+        {
+            "code": 205,
+            "icon": "error",
+            "caption": "Invalid simulation data"
+        }
+    ]
+}

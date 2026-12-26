@@ -1,0 +1,16 @@
+{
+    "id": "{867E49F3-D2F9-442F-8C38-33BBCC978A98}",
+    "name": "Octopus Demo Electricity",
+    "type": 3,
+    "vendor": "",
+    "aliases": [],
+    "parentRequirements": [
+        "{2B88D396-4DBC-46E3-A528-2D2E5DD1CA33}"
+    ],
+    "childRequirements": [],
+    "implemented": [
+        "{0D0F9D4A-67A1-424B-9A27-AE97B40961F2}"
+    ],
+    "prefix": "OEPOWER",
+    "url": "https://github.com/Burki24/Octopus-Energy/blob/dev/Strom/README.md"
+}

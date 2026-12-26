@@ -1,0 +1,30 @@
+name: Tests
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          repository: symcon/SymconStubs
+          ref: f5a55625da66d7ac152a6400ad978bae664cc2be
+          path: tests/stubs
+      - uses: Burki24/Symcon_ModuleCI/php-tests@v1.2.0
+        with:
+          php-version: '8.5'
+          init-submodules: 'false'
+          setup-python: 'false'
+          test-command: php -d allow_url_fopen=0 tests/run.php

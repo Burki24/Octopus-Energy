@@ -1,0 +1,16 @@
+{
+    "id": "{81E5E9F2-4F92-4CFD-90E8-F40C77331064}",
+    "name": "Octopus Demo Gateway",
+    "type": 2,
+    "vendor": "",
+    "aliases": [],
+    "parentRequirements": [],
+    "childRequirements": [
+        "{0D0F9D4A-67A1-424B-9A27-AE97B40961F2}"
+    ],
+    "implemented": [
+        "{2B88D396-4DBC-46E3-A528-2D2E5DD1CA33}"
+    ],
+    "prefix": "OEGW",
+    "url": "https://github.com/Burki24/Octopus-Energy/blob/dev/Gateway/README.md"
+}

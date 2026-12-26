@@ -1,0 +1,153 @@
+{
+    "data": {
+        "viewer": {
+            "accounts": [
+                {
+                    "number": "DEMO-A",
+                    "properties": [
+                        {
+                            "name": "Demo Haus",
+                            "electricityMalos": [
+                                {
+                                    "id": "M1",
+                                    "agreements": [
+                                        {
+                                            "id": "DYNAMIC",
+                                            "active": true,
+                                            "validFrom": 1768474800,
+                                            "validTo": 1768479300,
+                                            "unitRateForecast": [
+                                                {
+                                                    "validFrom": 1768474800,
+                                                    "validTo": 1768475700,
+                                                    "unitRateInformation": {
+                                                        "__typename": "TimeOfUseProductUnitRateInformation",
+                                                        "rates": [
+                                                            {
+                                                                "latestGrossUnitRateCentsPerKwh": "30"
+                                                            }
+                                                        ]
+                                                    }
+                                                },
+                                                {
+                                                    "validFrom": 1768475700,
+                                                    "validTo": 1768476600,
+                                                    "unitRateInformation": {
+                                                        "__typename": "TimeOfUseProductUnitRateInformation",
+                                                        "rates": [
+                                                            {
+                                                                "latestGrossUnitRateCentsPerKwh": "12"
+                                                            }
+                                                        ]
+                                                    }
+                                                },
+                                                {
+                                                    "validFrom": 1768476600,
+                                                    "validTo": 1768477500,
+                                                    "unitRateInformation": {
+                                                        "__typename": "TimeOfUseProductUnitRateInformation",
+                                                        "rates": [
+                                                            {
+                                                                "latestGrossUnitRateCentsPerKwh": "8"
+                                                            }
+                                                        ]
+                                                    }
+                                                },
+                                                {
+                                                    "validFrom": 1768477500,
+                                                    "validTo": 1768478400,
+                                                    "unitRateInformation": {
+                                                        "__typename": "TimeOfUseProductUnitRateInformation",
+                                                        "rates": [
+                                                            {
+                                                                "latestGrossUnitRateCentsPerKwh": "24"
+                                                            }
+                                                        ]
+                                                    }
+                                                },
+                                                {
+                                                    "validFrom": 1768478400,
+                                                    "validTo": 1768479300,
+                                                    "unitRateInformation": {
+                                                        "__typename": "TimeOfUseProductUnitRateInformation",
+                                                        "rates": [
+                                                            {
+                                                                "latestGrossUnitRateCentsPerKwh": "16"
+                                                            }
+                                                        ]
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "id": "M2",
+                                    "agreements": [
+                                        {
+                                            "id": "FIXED",
+                                            "active": true,
+                                            "validFrom": 1768474800,
+                                            "validTo": 1768476600,
+                                            "unitRateInformation": {
+                                                "__typename": "SimpleProductUnitRateInformation",
+                                                "latestGrossUnitRateCentsPerKwh": "28.75"
+                                            },
+                                            "standingChargeCentsPerDay": 35
+                                        },
+                                        {
+                                            "id": "TOU",
+                                            "active": true,
+                                            "validFrom": 1768476600,
+                                            "validTo": 1768479300,
+                                            "unitRateInformation": {
+                                                "__typename": "TimeOfUseProductUnitRateInformation",
+                                                "rates": [
+                                                    {
+                                                        "validFrom": 1768476600,
+                                                        "validTo": 1768478400,
+                                                        "latestGrossUnitRateCentsPerKwh": "-1.25"
+                                                    },
+                                                    {
+                                                        "validFrom": 1768478400,
+                                                        "validTo": 1768479300,
+                                                        "latestGrossUnitRateCentsPerKwh": "0"
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "number": "DEMO-B",
+                    "properties": [
+                        {
+                            "name": "Demo Haus",
+                            "electricityMalos": [
+                                {
+                                    "id": "M1",
+                                    "agreements": [
+                                        {
+                                            "id": "FIXED-B",
+                                            "active": true,
+                                            "validFrom": 1768474800,
+                                            "validTo": 1768479300,
+                                            "unitRateInformation": {
+                                                "__typename": "SimpleProductUnitRateInformation",
+                                                "latestGrossUnitRateCentsPerKwh": "33"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+}

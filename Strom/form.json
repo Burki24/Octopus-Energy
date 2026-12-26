@@ -1,0 +1,51 @@
+{
+    "elements": [
+        {
+            "type": "Label",
+            "caption": "Simulation · Only use IDs from the demo configurator."
+        },
+        {
+            "type": "ValidationTextBox",
+            "name": "Account",
+            "caption": "Account"
+        },
+        {
+            "type": "ValidationTextBox",
+            "name": "Location",
+            "caption": "Location"
+        }
+    ],
+    "actions": [],
+    "status": [
+        {
+            "code": 201,
+            "icon": "error",
+            "caption": "Check the demo gateway and location IDs"
+        },
+        {
+            "code": 202,
+            "icon": "error",
+            "caption": "Multiple active contracts"
+        },
+        {
+            "code": 203,
+            "icon": "error",
+            "caption": "No active contract. Restart the simulation in the gateway."
+        },
+        {
+            "code": 204,
+            "icon": "error",
+            "caption": "No price for this time"
+        },
+        {
+            "code": 205,
+            "icon": "error",
+            "caption": "Gap in the price forecast"
+        },
+        {
+            "code": 206,
+            "icon": "error",
+            "caption": "Check simulation data in the gateway"
+        }
+    ]
+}

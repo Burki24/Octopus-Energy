@@ -1,0 +1,26 @@
+{
+    "translations": {
+        "de": {
+            "Simulation · Only use IDs from the demo configurator.": "Simulation · Nur IDs aus dem Demo-Konfigurator verwenden.",
+            "Octopus Demo Electricity": "Octopus Demo Strom",
+            "Account": "Konto",
+            "Location": "Marktlokation",
+            "Yes": "Ja",
+            "No": "Nein",
+            "Demo · Current price valid": "Demo · Aktueller Preis gültig",
+            "Demo · Current price": "Demo · Aktueller Preis",
+            "Demo · Valid until": "Demo · Gültig bis",
+            "Demo · Next price available": "Demo · Folgepreis verfügbar",
+            "Demo · Next price": "Demo · Folgepreis",
+            "Demo · Tomorrow complete": "Demo · Morgen vollständig",
+            "Demo · Data loaded": "Demo · Daten geladen",
+            "Demo · Price intervals": "Demo · Preisintervalle",
+            "Check the demo gateway and location IDs": "Demo-Gateway und Zuordnung prüfen",
+            "Multiple active contracts": "Mehrere aktive Verträge",
+            "No active contract. Restart the simulation in the gateway.": "Kein aktiver Vertrag. Simulation im Gateway neu starten.",
+            "No price for this time": "Kein Preis für diesen Zeitpunkt",
+            "Gap in the price forecast": "Lücke in der Preisvorschau",
+            "Check simulation data in the gateway": "Simulationsdaten im Gateway prüfen"
+        }
+    }
+}

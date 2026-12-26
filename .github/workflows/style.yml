@@ -1,0 +1,31 @@
+name: Check Style
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+jobs:
+  style:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          repository: symcon/StylePHP
+          ref: ec73bf742e18b049ad5c90de09033987d3ce671e
+          path: .style/upstream
+      - name: Prepare official rules and check JSON before formatting
+        run: |
+          cp .style/upstream/{.php-cs-fixer.php,json-check.php} .style/
+          php .style/json-check.php
+      - uses: Burki24/Symcon_ModuleCI/style@v1.2.0
+        with:
+          minimum-php-version: '8.5'

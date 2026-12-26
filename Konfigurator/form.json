@@ -1,0 +1,46 @@
+{
+    "elements": [
+        {
+            "type": "Label",
+            "caption": "Simulation · Select the account and location together."
+        },
+        {
+            "type": "Configurator",
+            "name": "Sites",
+            "caption": "Electricity locations",
+            "delete": false,
+            "rowCount": 5,
+            "columns": [
+                {
+                    "caption": "Site",
+                    "name": "name",
+                    "width": "auto"
+                },
+                {
+                    "caption": "Account",
+                    "name": "account",
+                    "width": "100px"
+                },
+                {
+                    "caption": "Location",
+                    "name": "location",
+                    "width": "115px"
+                },
+                {
+                    "caption": "Contract",
+                    "name": "contract",
+                    "width": "140px"
+                }
+            ],
+            "values": []
+        }
+    ],
+    "actions": [],
+    "status": [
+        {
+            "code": 201,
+            "icon": "error",
+            "caption": "Demo gateway unavailable"
+        }
+    ]
+}

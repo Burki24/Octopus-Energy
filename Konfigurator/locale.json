@@ -1,0 +1,19 @@
+{
+    "translations": {
+        "de": {
+            "Simulation · Select the account and location together.": "Simulation · Konto und Marktlokation gemeinsam auswählen.",
+            "Octopus Demo Configurator": "Octopus Demo Konfigurator",
+            "Electricity locations": "Stromverbrauchsstellen",
+            "Site": "Standort",
+            "Account": "Konto",
+            "Location": "Marktlokation",
+            "Contract": "Vertrag",
+            "No electricity locations found.": "Keine Stromverbrauchsstellen gefunden.",
+            "Check the demo gateway connection.": "Verbindung zum Demo-Gateway prüfen.",
+            "Multiple contracts": "Mehrere Verträge",
+            "No active contract": "Kein aktiver Vertrag",
+            "Invalid prices": "Preise ungültig",
+            "Demo gateway unavailable": "Demo-Gateway nicht verfügbar"
+        }
+    }
+}

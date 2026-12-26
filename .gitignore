@@ -1,0 +1,13 @@
+.php-cs-fixer.cache
+.phpunit.cache/
+.phpunit.result.cache
+.env*
+*.local.*
+private/
+vendor/
+.idea/
+.vscode/
+tests/stubs/
+.style/upstream/
+.style/.php-cs-fixer.php
+.style/json-check.php

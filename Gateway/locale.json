@@ -1,0 +1,14 @@
+{
+    "translations": {
+        "de": {
+            "Simulation starts on 15 January 2026 at 12:00 Berlin time. No device control.": "Simulation ab 15. Januar 2026 um 12:00 Uhr Berliner Zeit. Keine Gerätesteuerung.",
+            "Octopus Demo Gateway": "Octopus Demo Gateway",
+            "Restart simulation": "Simulation neu starten",
+            "Cannot load simulated data": "Simulierte Daten nicht lesbar",
+            "Simulated login expired": "Simulierte Anmeldung abgelaufen",
+            "Simulated request limit reached": "Simuliertes Anfragelimit erreicht",
+            "Incomplete simulated response": "Simulierte Antwort unvollständig",
+            "Invalid simulation data": "Simulationsdaten ungültig"
+        }
+    }
+}
