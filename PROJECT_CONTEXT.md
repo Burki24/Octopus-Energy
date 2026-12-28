@@ -2,7 +2,7 @@
 
 ## Ausgangslage am 26. Dezember 2026
 
-Der Arbeitsbereich `E:\git` war kein Git-Repository. Es lagen die Übergabe und Referenzprojekte vor. Weder `Octopus-Energy` noch ein Vorgänger-Repository mit Modulcode waren vorhanden. Das neue lokale Repository startet auf `dev` ohne Historie oder Remote. Metadaten und Badges verwenden den geplanten GitHub-Pfad `Burki24/Octopus-Energy`. Die Badges zeigen erst nach Veröffentlichung und einem CI-Lauf einen Status.
+Der übergeordnete Arbeitsordner war kein Git-Repository. Es lagen die Übergabe und Referenzprojekte vor. Weder `Octopus-Energy` noch ein Vorgänger-Repository mit Modulcode waren vorhanden. Das neue lokale Repository startet auf `dev` ohne Historie oder Remote. Metadaten und Badges verwenden den geplanten GitHub-Pfad `Burki24/Octopus-Energy`. Die Badges zeigen erst nach Veröffentlichung und einem CI-Lauf einen Status.
 
 Ziel ist eine lokale Bibliothek für Stromkunden in Deutschland, Symcon 9.0 und PHP 8.5. Meilenstein 1 beschränkt sich auf Simulation und Berechnung. Keine OAuth-App, Zugangsdaten, API-Aufrufe, Gerätesteuerung oder Aufträge an laufende Symcon-Systeme. Für Brand, Store-Namen und Logo steht die Klärung aus.
 
